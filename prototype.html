@@ -1,0 +1,3335 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>로컬 가계부 — UI/UX 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ===== 디자인 토큰: 클린 민트그레이 (순백 바탕 + 연한 세로 구분선 + 머스타드/노랑 대납 통일 + 딥 민트그레이 요약바) ===== */
+:root {
+  --bg-desktop: #E6ECEB;
+  --bg-app: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-header-band: #EFF4F3;
+  --bg-subrow: #F6FAF9;
+  --bg-elevated: #FFFFFF;
+  --bg-chip: #EDF2F1;
+  --border: #DCE7E4;
+  --border-strong: #C2D4CF;
+  --vline: #E4EEEB;
+  --text-primary: #132220;
+  --text-secondary: #4E635F;
+  --text-tertiary: #7A908B;
+  --accent: #0F766E;
+  --accent-soft: #E6F4F1;
+  --accent-text: #FFFFFF;
+  --expense: #D13B3E;
+  --income: #1D6FE2;
+  --transfer: #475569;
+  --saving: #15803D;
+  --advance: #A17400;
+  --advance-bg: #FDF6D8;
+  --advance-amt: #D99B00;
+  --settled: #0F766E;
+  --settled-bg: #E6F4F1;
+  --dock-bg: #D8EAE5;
+  --dock-border: #A8CEC5;
+  --dock-vline: #BAD5CE;
+  --dock-label: #395752;
+  --dock-exp: #C82D31;
+  --dock-inc: #1A5FC4;
+  --dock-sav: #147236;
+  --dock-net: #132220;
+  --mine-bar: #94A3B8;
+  --mine-bg: #EAF0EE;
+  --mine-text: #3E524E;
+  --danger-bg: #FEECEC;
+  --overlay: rgba(15, 28, 26, 0.38);
+  --shadow-sheet: 0 -6px 24px rgba(15, 28, 26, 0.14);
+  --shadow-fab: 0 4px 14px rgba(15, 118, 110, 0.30);
+  --shadow-frame: 0 24px 60px rgba(15, 28, 26, 0.16);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --font: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg-desktop: #0A0C0C;
+  --bg-app: #121414;
+  --bg-surface: #171A1A;
+  --bg-header-band: #1F2423;
+  --bg-subrow: #1B201F;
+  --bg-elevated: #1E2423;
+  --bg-chip: #252C2B;
+  --border: #2A3332;
+  --border-strong: #3B4745;
+  --vline: #252C2B;
+  --text-primary: #EDF2F1;
+  --text-secondary: #A1B2AE;
+  --text-tertiary: #71837F;
+  --accent: #2DD4BF;
+  --accent-soft: #14302C;
+  --accent-text: #0C1A18;
+  --expense: #F87171;
+  --income: #60A5FA;
+  --transfer: #9AA8A5;
+  --saving: #4ADE80;
+  --advance: #EAB308;
+  --advance-bg: #332B10;
+  --advance-amt: #FACC15;
+  --settled: #34D399;
+  --settled-bg: #143028;
+  --dock-bg: #1A2B28;
+  --dock-border: #2D4D47;
+  --dock-vline: #26403B;
+  --dock-label: #98BCB5;
+  --dock-exp: #F87171;
+  --dock-inc: #60A5FA;
+  --dock-sav: #4ADE80;
+  --dock-net: #EDF2F1;
+  --mine-bar: #64748B;
+  --mine-bg: #252D2C;
+  --mine-text: #C5D1CE;
+  --danger-bg: #3A1D1F;
+  --overlay: rgba(0, 0, 0, 0.62);
+  --shadow-sheet: 0 -8px 28px rgba(0, 0, 0, 0.50);
+  --shadow-fab: 0 4px 16px rgba(45, 212, 191, 0.28);
+  --shadow-frame: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0;
+  height: 100%;
+  font-family: var(--font);
+  background: var(--bg-desktop);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.exp-text { color: var(--expense); }
+.inc-text { color: var(--income); }
+.trf-text { color: var(--transfer); }
+.sav-text { color: var(--saving); }
+.adv-text { color: var(--advance); }
+.adv-amt { color: var(--advance-amt); }
+.set-text { color: var(--settled); }
+.muted { color: var(--text-secondary); }
+.faint { color: var(--text-tertiary); }
+
+/* ===== 데스크톱 프레임 & 모바일 전체화면 ===== */
+.stage {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 12px;
+  gap: 10px;
+}
+
+.desktop-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.phone-frame {
+  width: 390px;
+  height: 844px;
+  max-height: calc(100vh - 52px);
+  background: var(--bg-app);
+  border-radius: 30px;
+  border: 6px solid #1E2725;
+  box-shadow: var(--shadow-frame);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+[data-theme="dark"] .phone-frame { border-color: #2A3432; }
+
+@media (max-width: 440px) {
+  .stage { padding: 0; justify-content: flex-start; gap: 0; }
+  .desktop-hint { display: none; }
+  .phone-frame {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+/* ===== 상태바 ===== */
+.status-bar {
+  height: 26px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.offline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--settled);
+  font-weight: 600;
+}
+.offline-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--settled);
+}
+
+/* ===== 상단 헤더 ===== */
+.topbar {
+  height: 46px;
+  padding: 0 10px 0 12px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.topbar-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.month-nav button {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+.month-nav button:hover { background: var(--bg-chip); }
+.month-label {
+  font-size: 15.5px;
+  font-weight: 700;
+  min-width: 92px;
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.icon-btn {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  position: relative;
+}
+.icon-btn:hover { background: var(--bg-chip); }
+.icon-btn.active { background: var(--accent-soft); color: var(--accent); }
+.badge-count {
+  position: absolute;
+  top: 2px; right: 2px;
+  min-width: 15px; height: 15px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== 검색바 & 활성 필터 칩 바 ===== */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.search-input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-header-band);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 9px;
+}
+.search-input-wrap input {
+  flex: 1;
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 13px;
+  min-width: 0;
+}
+.search-clear {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.search-clear:hover { background: var(--bg-chip); }
+
+.active-filters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.active-filters::-webkit-scrollbar { display: none; }
+.f-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.f-chip-reset {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--bg-chip);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ===== 상단 서브탭 ===== */
+.subtabs {
+  display: flex;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.subtab {
+  flex: 1;
+  height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.subtab.active { color: var(--accent); }
+.subtab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 18%; right: 18%;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+}
+
+/* ===== 미검수 보류 배너 ===== */
+.deferred-banner {
+  margin: 6px 10px 4px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--advance-bg);
+  color: var(--advance);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(161, 116, 0, 0.26);
+  flex-shrink: 0;
+}
+
+/* ===== 메인 스크롤 영역 ===== */
+.main-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 72px;
+  background: var(--bg-app);
+}
+.main-scroll.with-summary-dock { padding-bottom: 70px; }
+.main-scroll::-webkit-scrollbar { width: 4px; }
+.main-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+/* ===== 하단 고정 슬림 요약 바 (가계부 탭 전용, 딥 민트그레이, 얇은 글씨) ===== */
+.summary-dock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--dock-bg);
+  border-top: 1.5px solid var(--dock-border);
+  padding: 4px 2px;
+  flex-shrink: 0;
+  z-index: 12;
+}
+.summary-cell {
+  text-align: center;
+  padding: 1px 2px;
+}
+.summary-dock .summary-cell + .summary-cell {
+  border-left: 1px solid var(--dock-vline);
+}
+.summary-dock .summary-label {
+  font-size: 9.5px;
+  font-weight: 400;
+  color: var(--dock-label);
+  line-height: 1.2;
+}
+.summary-dock .exp-text { color: var(--dock-exp); }
+.summary-dock .inc-text { color: var(--dock-inc); }
+.summary-dock .sav-text { color: var(--dock-sav); }
+.summary-dock .net-text { color: var(--dock-net); }
+.summary-val {
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+/* ===== 필터 결과 헤더 ===== */
+.filter-banner {
+  padding: 6px 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ===== 4열 컬럼 헤더 (일직선 세로 구분선) ===== */
+.ledger-head {
+  display: grid;
+  grid-template-columns: 44px 86px 1fr 78px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-header-band);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.ledger-head > div {
+  padding: 5px 6px;
+}
+.ledger-head > div:not(:last-child) {
+  border-right: 1px solid var(--vline);
+}
+.ledger-head > div:first-child { text-align: center; padding: 5px 2px; }
+.ledger-head > div:last-child { text-align: right; padding-right: 8px; }
+
+/* ===== 일별 그룹 ===== */
+.day-group {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 5px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-header-band);
+}
+.day-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.day-num {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.day-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.day-dow {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.day-dow.sun { color: var(--expense); }
+.day-dow.sat { color: var(--income); }
+.day-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.day-sums {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.memo-btn {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+}
+.memo-btn:hover { background: var(--bg-chip); color: var(--text-primary); }
+.memo-btn.has-memo { color: var(--accent); background: var(--accent-soft); }
+
+.daily-memo-bar {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  background: var(--bg-subrow);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+}
+.daily-memo-bar .memo-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 5px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ===== 4열 거래 행 (모든 행·세부단 세로 구분선 일직선 정렬) ===== */
+.tx-row {
+  display: grid;
+  grid-template-columns: 44px 86px 1fr 78px;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: background 0.12s;
+  position: relative;
+}
+.tx-row:last-child { border-bottom: none; }
+.tx-row:active { background: var(--bg-chip); }
+
+.tx-cell {
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.tx-cell:not(:last-child) {
+  border-right: 1px solid var(--vline);
+}
+.tx-cat {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 8px 2px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tx-asset {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.28;
+  word-break: keep-all;
+}
+.tx-asset .asset-line { display: block; }
+.tx-asset .asset-arrow { font-size: 10px; color: var(--text-tertiary); display: block; }
+.tx-desc {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.3;
+  word-break: break-word;
+  padding: 8px 7px;
+}
+.tx-amt {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  padding: 8px 8px 8px 4px;
+}
+.tx-amt .amt-sub {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  margin-top: 1px;
+}
+
+/* 부모 행 (대납 분할 원본 총액 보존) */
+.tx-row.is-parent {
+  border-bottom: 1px dashed var(--border-strong);
+}
+.tx-row.is-parent .tx-amt {
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+/* 고정 펼침 세부단: ㄴ 기호 대신 왼쪽 3px 컬러 바 + 모든 열 세로 구분선 일직선 유지 */
+.tx-row.is-child {
+  background: var(--bg-subrow);
+  border-bottom: 1px solid var(--border);
+}
+.tx-row.is-child .tx-cell {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.tx-row.is-child.role-mine { box-shadow: inset 3px 0 0 var(--mine-bar); }
+.tx-row.is-child.role-unsettled,
+.tx-row.is-child.role-settled { box-shadow: inset 3px 0 0 var(--advance); }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 2px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  width: fit-content;
+}
+.status-pill.my-exp {
+  color: var(--mine-text);
+  background: var(--mine-bg);
+}
+.status-pill.unsettled,
+.status-pill.settled,
+.status-pill.settle-in {
+  color: var(--advance);
+  background: var(--advance-bg);
+}
+.asset-tiny {
+  display: block;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+  padding-left: 1px;
+}
+
+/* ===== 달력 뷰 ===== */
+.cal-wrap {
+  background: var(--bg-surface);
+  border-bottom: 6px solid var(--bg-header-band);
+}
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 6px 4px;
+  background: var(--bg-header-band);
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.cal-weekdays .sun { color: var(--expense); }
+.cal-weekdays .sat { color: var(--income); }
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.cal-cell {
+  min-height: 56px;
+  padding: 4px 2px;
+  border-right: 1px solid var(--vline);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+.cal-cell:nth-child(7n) { border-right: none; }
+.cal-cell.empty { background: var(--bg-subrow); cursor: default; }
+.cal-cell.selected { background: var(--accent-soft); }
+.cal-day-num {
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  width: 20px; height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+.cal-cell.selected .cal-day-num {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.cal-cell.sun .cal-day-num { color: var(--expense); }
+.cal-cell.sat .cal-day-num { color: var(--income); }
+.cal-cell.selected.sun .cal-day-num,
+.cal-cell.selected.sat .cal-day-num { color: var(--accent-text); }
+.cal-num {
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.cal-memo-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 2px;
+}
+
+/* ===== 월별 뷰 ===== */
+.monthly-list { background: var(--bg-surface); }
+.monthly-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.monthly-row:active { background: var(--bg-chip); }
+.monthly-name { font-size: 14.5px; font-weight: 700; }
+.monthly-meta { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+.monthly-nums { text-align: right; display: flex; flex-direction: column; gap: 2px; font-size: 12px; font-weight: 500; }
+
+/* ===== 통계 탭 ===== */
+.chart-card {
+  margin: 10px 12px;
+  padding: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.donut-center-label { font-size: 10.5px; fill: var(--text-secondary); }
+.donut-center-val { font-size: 13px; font-weight: 700; fill: var(--text-primary); }
+.stat-list {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.stat-item {
+  display: flex;
+  align-items: center;
+  padding: 11px 14px;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.stat-item:last-child { border-bottom: none; }
+.stat-item:active { background: var(--bg-chip); }
+.stat-pct {
+  min-width: 40px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+}
+.stat-mid { flex: 1; min-width: 0; }
+.stat-name-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.stat-name { font-size: 13px; font-weight: 600; }
+.stat-amt { font-size: 13px; font-weight: 600; }
+.bar-track {
+  height: 5px;
+  background: var(--bg-chip);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 99px; }
+
+/* 예산 카드 */
+.budget-card {
+  margin: 8px 12px;
+  padding: 12px 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.budget-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.budget-name { font-size: 13.5px; font-weight: 700; }
+.budget-pct { font-size: 12px; font-weight: 700; }
+.budget-sub { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; color: var(--text-secondary); }
+
+/* ===== 자산 탭 ===== */
+.asset-hero {
+  margin: 10px 12px 6px;
+  padding: 14px 16px;
+  background: var(--bg-header-band);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.asset-hero-label { font-size: 11.5px; color: var(--text-secondary); font-weight: 600; }
+.asset-hero-val { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; margin-top: 2px; }
+.asset-hero-note { font-size: 10.5px; color: var(--text-tertiary); margin-top: 4px; }
+
+.section-label {
+  padding: 12px 14px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.group-card {
+  margin: 0 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.asset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.asset-row:last-child { border-bottom: none; }
+.asset-row:active { background: var(--bg-chip); }
+.asset-left { display: flex; align-items: center; gap: 10px; }
+.asset-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.asset-name { font-size: 13.5px; font-weight: 600; }
+.asset-sub { font-size: 11px; color: var(--text-tertiary); }
+.asset-bal { font-size: 13.5px; font-weight: 600; }
+
+.unsettled-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.unsettled-row:last-child { border-bottom: none; }
+.unsettled-row:active { background: var(--bg-chip); }
+.unsettled-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 10px; }
+.unsettled-title { font-size: 13px; font-weight: 600; }
+.unsettled-meta { font-size: 11px; color: var(--text-secondary); }
+.unsettled-amt { font-size: 13.5px; font-weight: 700; color: var(--advance-amt); white-space: nowrap; }
+
+/* ===== 설정 탭 ===== */
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row:active { background: var(--bg-chip); }
+.settings-title { font-size: 13.5px; font-weight: 600; }
+.settings-desc { font-size: 11.5px; color: var(--text-tertiary); margin-top: 2px; }
+.toggle-switch {
+  width: 44px; height: 24px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  position: relative;
+  transition: background 0.18s;
+  flex-shrink: 0;
+}
+.toggle-switch.on { background: var(--accent); }
+.toggle-knob {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 3px; left: 3px;
+  transition: transform 0.18s;
+}
+.toggle-switch.on .toggle-knob { transform: translateX(20px); }
+
+/* ===== 플로팅 + 버튼 (하단 요약 바 위로 배치) ===== */
+.fab {
+  position: absolute;
+  right: 14px;
+  bottom: 108px;
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-fab);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  transition: transform 0.15s;
+}
+.fab:active { transform: scale(0.94); }
+.fab-menu {
+  position: absolute;
+  right: 14px;
+  bottom: 166px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 25;
+}
+.fab-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 20px rgba(15, 28, 26, 0.14);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fab-menu-item .fab-sub {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+.fab-dot {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.fab-dot.manual { background: var(--bg-chip); color: var(--text-primary); }
+
+/* ===== 하단 4탭 내비게이션 ===== */
+.bottom-nav {
+  height: 56px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  flex-shrink: 0;
+  z-index: 15;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+.nav-item.active { color: var(--accent); }
+
+/* ===== 모달: 바텀시트(필터·일별메모·예산수정·+메뉴) & 풀스크린 페이지(입력·상세·분할·관리·이관) ===== */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+}
+.backdrop.fab-backdrop { background: rgba(15, 28, 26, 0.22); z-index: 22; }
+.sheet {
+  width: 100%;
+  max-height: 82%;
+  background: var(--bg-surface);
+  border-radius: 18px 18px 0 0;
+  box-shadow: var(--shadow-sheet);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sheet-handle {
+  width: 36px; height: 4px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  margin: 8px auto 0;
+  flex-shrink: 0;
+}
+.sheet-head {
+  padding: 11px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.sheet-title { font-size: 15px; font-weight: 700; }
+.sheet-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+.sheet-foot {
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+}
+
+.fullscreen-modal {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-app);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+}
+.fullscreen-head {
+  height: 48px;
+  padding: 0 10px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.fullscreen-title { font-size: 15px; font-weight: 700; }
+.fullscreen-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 14px 24px;
+}
+.fullscreen-foot {
+  padding: 10px 14px 16px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ===== 폼 컨트롤 ===== */
+.field { margin-bottom: 13px; }
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+}
+.input, .select, .textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  outline: none;
+  font-size: 13.5px;
+}
+.input:focus, .select:focus, .textarea:focus {
+  border-color: var(--accent);
+}
+.textarea { min-height: 82px; resize: vertical; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bg-header-band);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.chip.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.seg {
+  display: flex;
+  background: var(--bg-header-band);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  flex: 1;
+  padding: 7px 6px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.seg button.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(15, 28, 26, 0.08);
+}
+
+.btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-primary { background: var(--accent); color: var(--accent-text); }
+.btn-secondary { background: var(--bg-chip); color: var(--text-primary); }
+.btn-danger { background: var(--danger-bg); color: var(--expense); }
+.btn-advance { background: var(--advance-bg); color: var(--advance); border: 1px solid rgba(161, 116, 0, 0.28); }
+.btn-sm { height: 34px; font-size: 12px; border-radius: 8px; padding: 0 10px; flex: 0 0 auto; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ===== 다인원 대납 행 입력 ===== */
+.split-panel {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-subrow);
+  padding: 12px;
+  margin-top: 8px;
+}
+.split-person-row {
+  display: grid;
+  grid-template-columns: 1fr 112px 28px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 7px;
+}
+.split-person-row .input { padding: 7px 9px; font-size: 13px; }
+.split-del {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+}
+.split-del:hover { background: var(--danger-bg); color: var(--expense); }
+.split-add-btn {
+  width: 100%;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.split-summary-box {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.split-summary-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ===== 자동입력 단계 표시 ===== */
+.step-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 0 6px;
+}
+.step-dot {
+  width: 22px; height: 4px;
+  border-radius: 99px;
+  background: var(--border-strong);
+}
+.step-dot.active { background: var(--accent); }
+.step-dot.done { background: var(--settled); }
+
+.info-box {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.info-box.highlight {
+  background: var(--accent-soft);
+  border-color: rgba(15, 118, 110, 0.25);
+}
+.info-box.warn {
+  background: var(--advance-bg);
+  border-color: rgba(161, 116, 0, 0.26);
+}
+.info-box-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.info-box-text { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+
+.file-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.file-option.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pipeline-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.pipeline-step.done { border-color: var(--settled); color: var(--settled); }
+.pipeline-step.running { border-color: var(--accent); color: var(--accent); }
+
+.review-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.review-kind {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  margin-bottom: 6px;
+}
+.review-kind.dup { background: var(--danger-bg); color: var(--expense); }
+.review-kind.trf { background: var(--bg-chip); color: var(--transfer); }
+.review-kind.stl { background: var(--advance-bg); color: var(--advance); }
+.review-title { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+.review-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-header-band);
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+.review-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.review-opt {
+  padding: 8px 4px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  text-align: center;
+}
+.review-opt.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.empty-state {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  background: #132220;
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 60;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+[data-theme="dark"] .toast { background: #EDF2F1; color: #121414; }
+
+.mini-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+.mini-list-row:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="desktop-hint">모바일 비율 UI/UX 프로토타입 (390×844) · 클린 민트그레이 · 연한 세로 구분선 · 풀스크린 편집</div>
+  <div class="phone-frame" id="app"></div>
+</div>
+
+<script>
+// ===== 초기 목데이터 & 상태 =====
+const CATEGORY_COLORS = {
+  '식비': '#D13B3E',
+  '교통': '#1D6FE2',
+  '생필품': '#0E7490',
+  '쇼핑': '#7C3AED',
+  '문화': '#0F766E',
+  '통신': '#475569',
+  '급여': '#1D6FE2',
+  '용돈': '#0D9488',
+  '정산': '#A17400',
+  '저축': '#15803D',
+  '이체': '#64748B',
+  '기타': '#6B7280'
+};
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+const state = {
+  theme: 'light',
+  tab: 'ledger',
+  ledgerSub: 'daily',
+  statsSub: 'expense',
+  year: 2026,
+  month: 10,
+  selectedCalDay: 16,
+  searchOpen: false,
+  searchQuery: '',
+  filter: {
+    dateFrom: '',
+    dateTo: '',
+    accountIds: [],
+    types: [],
+    categories: [],
+    minAmt: '',
+    maxAmt: ''
+  },
+  fabOpen: false,
+  modal: null,
+  toast: null,
+  nextId: 200,
+  autoImportCompleted: false,
+  deferredReviews: [],
+
+  accounts: [
+    { id: 1, name: '현금', institution: '현금', type: 'CASH', initialBalance: 85000, color: '#64748B' },
+    { id: 2, name: '신한은행', institution: '신한은행', type: 'BANK_PAY', initialBalance: 1450000, color: '#1D6FE2' },
+    { id: 3, name: '토스', institution: '토스뱅크', type: 'BANK_PAY', initialBalance: 620000, color: '#0064FF' },
+    { id: 4, name: '네이버페이', institution: '네이버페이', type: 'BANK_PAY', initialBalance: 140000, color: '#03A94D' },
+    { id: 5, name: '카카오페이', institution: '카카오페이', type: 'BANK_PAY', initialBalance: 92000, color: '#C59A00' },
+    { id: 6, name: '신한 체크카드', institution: '신한은행', type: 'CHECK_CARD', linkedAccountId: 2, initialBalance: 0, color: '#475569' }
+  ],
+
+  categories: [
+    { id: 1, txType: 'EXPENSE', name: '식비' },
+    { id: 2, txType: 'EXPENSE', name: '교통' },
+    { id: 3, txType: 'EXPENSE', name: '생필품' },
+    { id: 4, txType: 'EXPENSE', name: '쇼핑' },
+    { id: 5, txType: 'EXPENSE', name: '문화' },
+    { id: 6, txType: 'EXPENSE', name: '통신' },
+    { id: 7, txType: 'EXPENSE', name: '기타' },
+    { id: 8, txType: 'INCOME', name: '급여' },
+    { id: 9, txType: 'INCOME', name: '용돈' },
+    { id: 10, txType: 'SAVING', name: '저축' },
+    { id: 11, txType: 'TRANSFER', name: '이체' },
+    { id: 12, txType: 'DEBT', name: '정산' }
+  ],
+
+  budgets: [
+    { category: '식비', amount: 350000 },
+    { category: '교통', amount: 70000 },
+    { category: '생필품', amount: 80000 },
+    { category: '쇼핑', amount: 150000 },
+    { category: '문화', amount: 80000 }
+  ],
+
+  dailyMemos: {
+    '2026-10-16': '설빙 3인 결제. 김명수·김철수 각 10,000원 정산받기',
+    '2026-10-10': '여기까지 자동입력 완료 (다음 입력 시 10일 추가분부터)'
+  },
+
+  transactions: [
+    // 10월 16일: 3인 분할 고정 펼침 예시 (내 지출 + 김명수 + 김철수)
+    {
+      id: 101, parentId: null, splitRole: 'PARENT_TOTAL', txType: 'EXPENSE',
+      date: '2026-10-16', time: '19:42', amount: 30000,
+      fromAccountId: 4, toAccountId: null, category: '식비',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '설빙 건대점', description: '설빙 3인 결제',
+      includeInTotals: false
+    },
+    {
+      id: 102, parentId: 101, splitRole: 'MY_EXPENSE', txType: 'EXPENSE',
+      date: '2026-10-16', time: '19:42', amount: 10000,
+      fromAccountId: 4, toAccountId: null, category: '식비',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '설빙 건대점', description: '설빙 내 몫',
+      includeInTotals: true
+    },
+    {
+      id: 103, parentId: 101, splitRole: 'ADVANCE_PAY', txType: 'DEBT_LEND',
+      date: '2026-10-16', time: '19:42', amount: 10000,
+      fromAccountId: 4, toAccountId: null, category: '정산',
+      counterpartyName: '김명수', settlementStatus: 'UNSETTLED', settledByTxId: null,
+      merchantRaw: '설빙 건대점', description: '김명수',
+      includeInTotals: false
+    },
+    {
+      id: 104, parentId: 101, splitRole: 'ADVANCE_PAY', txType: 'DEBT_LEND',
+      date: '2026-10-16', time: '19:42', amount: 10000,
+      fromAccountId: 4, toAccountId: null, category: '정산',
+      counterpartyName: '김철수', settlementStatus: 'UNSETTLED', settledByTxId: null,
+      merchantRaw: '설빙 건대점', description: '김철수',
+      includeInTotals: false
+    },
+    {
+      id: 105, parentId: null, splitRole: 'NONE', txType: 'TRANSFER',
+      date: '2026-10-16', time: '19:10', amount: 50000,
+      fromAccountId: 2, toAccountId: 4, category: '이체',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '네이버페이 충전', description: '페이 충전',
+      includeInTotals: false
+    },
+
+    // 10월 14일: 다인원 대납 분할 테스트용 일반 지출
+    {
+      id: 106, parentId: null, splitRole: 'NONE', txType: 'EXPENSE',
+      date: '2026-10-14', time: '20:15', amount: 30000,
+      fromAccountId: 3, toAccountId: null, category: '식비',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '오공김밥', description: '저녁 식사 (눌러서 대납 분할)',
+      includeInTotals: true
+    },
+    {
+      id: 107, parentId: null, splitRole: 'NONE', txType: 'EXPENSE',
+      date: '2026-10-14', time: '08:50', amount: 1550,
+      fromAccountId: 6, toAccountId: null, category: '교통',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '서울지하철', description: '등교 지하철',
+      includeInTotals: true
+    },
+
+    // 10월 12일: 이미 정산 완료된 2인 분할 예시
+    {
+      id: 108, parentId: null, splitRole: 'PARENT_TOTAL', txType: 'EXPENSE',
+      date: '2026-10-12', time: '13:05', amount: 16000,
+      fromAccountId: 5, toAccountId: null, category: '식비',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '스타벅스', description: '커피 2잔 결제',
+      includeInTotals: false
+    },
+    {
+      id: 109, parentId: 108, splitRole: 'MY_EXPENSE', txType: 'EXPENSE',
+      date: '2026-10-12', time: '13:05', amount: 8000,
+      fromAccountId: 5, toAccountId: null, category: '식비',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '스타벅스', description: '아메리카노 내 몫',
+      includeInTotals: true
+    },
+    {
+      id: 110, parentId: 108, splitRole: 'ADVANCE_PAY', txType: 'DEBT_LEND',
+      date: '2026-10-12', time: '13:05', amount: 8000,
+      fromAccountId: 5, toAccountId: null, category: '정산',
+      counterpartyName: '박지영', settlementStatus: 'SETTLED', settledByTxId: 111,
+      merchantRaw: '스타벅스', description: '박지영 커피',
+      includeInTotals: false
+    },
+    {
+      id: 111, parentId: null, splitRole: 'SETTLEMENT_IN', txType: 'DEBT_COLLECT',
+      date: '2026-10-13', time: '18:22', amount: 8000,
+      fromAccountId: null, toAccountId: 3, category: '정산',
+      counterpartyName: '박지영', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '박지영', description: '박지영 커피 정산',
+      includeInTotals: false
+    },
+
+    // 10월 10일: 경계일
+    {
+      id: 112, parentId: null, splitRole: 'NONE', txType: 'EXPENSE',
+      date: '2026-10-10', time: '21:14', amount: 4500,
+      fromAccountId: 2, toAccountId: null, category: '생필품',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: 'GS25 역삼점', description: 'GS25 물·휴지',
+      includeInTotals: true
+    },
+    {
+      id: 113, parentId: null, splitRole: 'NONE', txType: 'EXPENSE',
+      date: '2026-10-10', time: '12:40', amount: 9800,
+      fromAccountId: 2, toAccountId: null, category: '식비',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '한솥도시락', description: '점심 도시락',
+      includeInTotals: true
+    },
+    {
+      id: 114, parentId: null, splitRole: 'NONE', txType: 'SAVING',
+      date: '2026-10-09', time: '09:00', amount: 200000,
+      fromAccountId: 2, toAccountId: 3, category: '저축',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '청년적금', description: '정기 적금 이체',
+      includeInTotals: true
+    },
+    {
+      id: 115, parentId: null, splitRole: 'NONE', txType: 'INCOME',
+      date: '2026-10-08', time: '10:00', amount: 1850000,
+      fromAccountId: null, toAccountId: 2, category: '급여',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '급여입금', description: '10월 급여',
+      includeInTotals: true
+    },
+    {
+      id: 116, parentId: null, splitRole: 'NONE', txType: 'EXPENSE',
+      date: '2026-10-06', time: '17:30', amount: 89000,
+      fromAccountId: 4, toAccountId: null, category: '쇼핑',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '무신사', description: '가을 니트 구매',
+      includeInTotals: true
+    },
+    {
+      id: 117, parentId: null, splitRole: 'NONE', txType: 'EXPENSE',
+      date: '2026-10-04', time: '15:10', amount: 17000,
+      fromAccountId: 5, toAccountId: null, category: '문화',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: 'CGV', description: '영화 예매',
+      includeInTotals: true
+    },
+    {
+      id: 118, parentId: null, splitRole: 'NONE', txType: 'EXPENSE',
+      date: '2026-10-02', time: '09:30', amount: 34900,
+      fromAccountId: 2, toAccountId: null, category: '통신',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '알뜰폰 요금', description: '휴대폰 요금',
+      includeInTotals: true
+    },
+
+    // 9월 / 8월
+    {
+      id: 119, parentId: null, splitRole: 'NONE', txType: 'INCOME',
+      date: '2026-09-08', time: '10:00', amount: 1850000,
+      fromAccountId: null, toAccountId: 2, category: '급여',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '급여입금', description: '9월 급여',
+      includeInTotals: true
+    },
+    {
+      id: 120, parentId: null, splitRole: 'NONE', txType: 'EXPENSE',
+      date: '2026-09-18', time: '19:00', amount: 312000,
+      fromAccountId: 2, toAccountId: null, category: '식비',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '9월 식비', description: '9월 외식·식료품',
+      includeInTotals: true
+    },
+    {
+      id: 121, parentId: null, splitRole: 'NONE', txType: 'SAVING',
+      date: '2026-09-09', time: '09:00', amount: 200000,
+      fromAccountId: 2, toAccountId: 3, category: '저축',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '청년적금', description: '9월 정기 적금',
+      includeInTotals: true
+    },
+    {
+      id: 122, parentId: null, splitRole: 'NONE', txType: 'INCOME',
+      date: '2026-08-08', time: '10:00', amount: 1850000,
+      fromAccountId: null, toAccountId: 2, category: '급여',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '급여입금', description: '8월 급여',
+      includeInTotals: true
+    },
+    {
+      id: 123, parentId: null, splitRole: 'NONE', txType: 'EXPENSE',
+      date: '2026-08-15', time: '14:00', amount: 428000,
+      fromAccountId: 2, toAccountId: null, category: '식비',
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: '8월 식비', description: '8월 식비 및 모임',
+      includeInTotals: true
+    }
+  ]
+};
+
+// ===== 유틸 =====
+const fmt = (n) => Math.abs(Math.round(Number(n) || 0)).toLocaleString('ko-KR') + '원';
+const fmtShort = (n) => Math.abs(Math.round(Number(n) || 0)).toLocaleString('ko-KR');
+const pad2 = (n) => String(n).padStart(2, '0');
+const ymKey = (y, m) => `${y}-${pad2(m)}`;
+const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getAcc = (id) => state.accounts.find((a) => a.id === Number(id));
+const getAccName = (id) => getAcc(id)?.name || '';
+const getCatColor = (cat) => CATEGORY_COLORS[cat] || '#64748B';
+
+function showToast(msg) {
+  state.toast = msg;
+  render();
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { state.toast = null; render(); }, 2200);
+}
+
+function calcAccountBalance(accId) {
+  const acc = getAcc(accId);
+  if (!acc) return 0;
+  let bal = acc.initialBalance || 0;
+  for (const tx of state.transactions) {
+    if (tx.splitRole === 'MY_EXPENSE' || tx.splitRole === 'ADVANCE_PAY') continue;
+    if (tx.fromAccountId === accId) bal -= tx.amount;
+    if (tx.toAccountId === accId) bal += tx.amount;
+  }
+  return bal;
+}
+
+function getMonthTotals(y, m) {
+  const prefix = ymKey(y, m);
+  let expense = 0, income = 0, saving = 0;
+  for (const tx of state.transactions) {
+    if (!tx.date || !tx.date.startsWith(prefix) || !tx.includeInTotals) continue;
+    if (tx.txType === 'EXPENSE') expense += tx.amount;
+    else if (tx.txType === 'INCOME') income += tx.amount;
+    else if (tx.txType === 'SAVING') saving += tx.amount;
+  }
+  return { expense, income, saving, net: income - expense };
+}
+
+function getListTotals(list) {
+  let expense = 0, income = 0, saving = 0;
+  for (const tx of list) {
+    if (!tx.includeInTotals) continue;
+    if (tx.txType === 'EXPENSE') expense += tx.amount;
+    else if (tx.txType === 'INCOME') income += tx.amount;
+    else if (tx.txType === 'SAVING') saving += tx.amount;
+  }
+  return { expense, income, saving, net: income - expense };
+}
+
+function hasActiveFilter() {
+  const f = state.filter;
+  return !!(f.dateFrom || f.dateTo || f.accountIds.length || f.types.length || f.categories.length || f.minAmt !== '' || f.maxAmt !== '');
+}
+
+function countActiveFilters() {
+  const f = state.filter;
+  let c = 0;
+  if (f.dateFrom || f.dateTo) c++;
+  if (f.accountIds.length) c++;
+  if (f.types.length) c++;
+  if (f.categories.length) c++;
+  if (f.minAmt !== '' || f.maxAmt !== '') c++;
+  return c;
+}
+
+function matchesFilterAndSearch(tx) {
+  const q = state.searchQuery.trim().toLowerCase();
+  const f = state.filter;
+
+  if (q) {
+    const hay = [
+      tx.description, tx.merchantRaw, tx.category, tx.counterpartyName,
+      getAccName(tx.fromAccountId), getAccName(tx.toAccountId),
+      tx.settlementStatus === 'UNSETTLED' ? '대납 미정산' : '',
+      tx.settlementStatus === 'SETTLED' ? '대납 정산완료' : '',
+      tx.splitRole === 'SETTLEMENT_IN' ? '정산받음' : '',
+      state.dailyMemos[tx.date] || ''
+    ].join(' ').toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+
+  if (f.dateFrom && tx.date < f.dateFrom) return false;
+  if (f.dateTo && tx.date > f.dateTo) return false;
+  if (f.accountIds.length && !(f.accountIds.includes(tx.fromAccountId) || f.accountIds.includes(tx.toAccountId))) return false;
+
+  if (f.types.length) {
+    let ok = false;
+    for (const t of f.types) {
+      if (t === 'EXPENSE' && tx.txType === 'EXPENSE' && tx.splitRole !== 'PARENT_TOTAL') ok = true;
+      if (t === 'INCOME' && tx.txType === 'INCOME') ok = true;
+      if (t === 'TRANSFER' && tx.txType === 'TRANSFER') ok = true;
+      if (t === 'SAVING' && tx.txType === 'SAVING') ok = true;
+      if (t === 'UNSETTLED' && tx.settlementStatus === 'UNSETTLED') ok = true;
+      if (t === 'SETTLED' && tx.settlementStatus === 'SETTLED') ok = true;
+      if (t === 'SETTLEMENT_IN' && tx.splitRole === 'SETTLEMENT_IN') ok = true;
+    }
+    if (!ok) return false;
+  }
+
+  if (f.categories.length && !f.categories.includes(tx.category)) return false;
+  if (f.minAmt !== '' && tx.amount < Number(f.minAmt)) return false;
+  if (f.maxAmt !== '' && tx.amount > Number(f.maxAmt)) return false;
+  return true;
+}
+
+function getFilteredTxForLedger() {
+  if (state.searchQuery.trim() || hasActiveFilter()) {
+    return state.transactions.filter(matchesFilterAndSearch);
+  }
+  const prefix = ymKey(state.year, state.month);
+  return state.transactions.filter((tx) => tx.date && tx.date.startsWith(prefix));
+}
+
+function getChildren(parentId) {
+  return state.transactions
+    .filter((t) => t.parentId === parentId)
+    .sort((a, b) => (a.splitRole === 'MY_EXPENSE' ? -1 : b.splitRole === 'MY_EXPENSE' ? 1 : a.id - b.id));
+}
+
+function getUnsettledList() {
+  return state.transactions
+    .filter((t) => t.splitRole === 'ADVANCE_PAY' && t.settlementStatus === 'UNSETTLED')
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// ===== 공통 다인원 대납 행 계산 & 렌더 =====
+function calcSplitStats(totalAmt, rows) {
+  const total = Math.max(0, Math.round(Number(totalAmt) || 0));
+  const advSum = rows.reduce((s, r) => s + Math.max(0, Math.round(Number(r.amount) || 0)), 0);
+  const mine = total - advSum;
+  return { total, advSum, mine, over: mine < 0 };
+}
+
+function applyQuickSplit(rows, totalAmt, mode) {
+  const total = Math.max(0, Math.round(Number(totalAmt) || 0));
+  if (mode === 'all') {
+    const n = Math.max(1, rows.length);
+    const base = Math.floor(total / n);
+    let rem = total - base * n;
+    return rows.map((r) => ({ ...r, amount: base + (rem-- > 0 ? 1 : 0) }));
+  }
+  const people = Number(mode); // 2, 3, 4명 총 인원 (대납자는 people-1명)
+  const advCount = people - 1;
+  const share = Math.floor(total / people);
+  const next = [];
+  for (let i = 0; i < advCount; i++) {
+    next.push({ name: rows[i]?.name || '', amount: share });
+  }
+  return next;
+}
+
+function renderSplitRowsEditor(totalAmt, rows, prefix) {
+  const st = calcSplitStats(totalAmt, rows);
+  const genCount = (st.mine > 0 ? 1 : 0) + rows.length;
+  return `
+    <div class="split-panel">
+      <div class="field-label" style="margin-bottom:6px;">빠른 분할</div>
+      <div class="chip-group" style="margin-bottom:10px;">
+        <button class="chip" type="button" data-action="${prefix}-quick" data-val="2">÷2</button>
+        <button class="chip" type="button" data-action="${prefix}-quick" data-val="3">÷3</button>
+        <button class="chip" type="button" data-action="${prefix}-quick" data-val="4">÷4</button>
+        <button class="chip" type="button" data-action="${prefix}-quick" data-val="all">전액 대납</button>
+      </div>
+
+      <div class="field-label" style="margin-bottom:6px;">대납 대상자 (이름 · 받을 금액)</div>
+      ${rows.map((r, i) => `
+        <div class="split-person-row">
+          <input class="input" type="text" data-split-field="name" data-idx="${i}" placeholder="본명 석 자" value="${esc(r.name)}">
+          <input class="input num" style="text-align:right;" type="number" data-split-field="amount" data-idx="${i}" placeholder="금액" value="${r.amount === '' ? '' : r.amount}">
+          <button class="split-del" type="button" data-action="${prefix}-del-row" data-idx="${i}" title="행 삭제" ${rows.length <= 1 ? 'disabled style="opacity:0.3;"' : ''}>${icons.x}</button>
+        </div>
+      `).join('')}
+
+      <button class="split-add-btn" type="button" data-action="${prefix}-add-row">+ 행 추가</button>
+
+      <div class="split-summary-box num" data-split-summary="${prefix}">
+        ${renderSplitSummaryInner(totalAmt, rows)}
+      </div>
+      <div style="font-size:11px;color:var(--text-tertiary);margin-top:6px;">
+        자동 생성된 세부단의 상세 내용·메모는 저장 후 해당 행을 열어 수정합니다.
+      </div>
+    </div>
+  `;
+}
+
+function renderSplitSummaryInner(totalAmt, rows) {
+  const st = calcSplitStats(totalAmt, rows);
+  if (!st.total) return `<span class="faint">총 결제 금액을 먼저 입력해 주세요.</span>`;
+  if (st.over) return `<span class="exp-text"><b>대납 합계(${fmt(st.advSum)})가 총액(${fmt(st.total)})을 초과했습니다.</b></span>`;
+  const labels = [];
+  if (st.mine > 0) labels.push(`내 지출`);
+  rows.forEach((r, i) => labels.push(r.name.trim() || `대납${i + 1}`));
+  return `
+    <div class="split-summary-line">
+      <span class="muted">남은 내 지출 (총액 − 대납 합계)</span>
+      <span class="${st.mine > 0 ? 'exp-text' : 'faint'}"><b>${fmt(st.mine)}</b></span>
+    </div>
+    <div class="split-summary-line" style="margin-top:2px;">
+      <span class="muted">자동 생성 세부단 (${labels.length}개)</span>
+      <span class="adv-text">${esc(labels.join(' · '))}</span>
+    </div>
+  `;
+}
+
+// ===== SVG 아이콘 =====
+const icons = {
+  back: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+  chevronL: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+  chevronR: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+  search: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
+  filter: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>`,
+  plus: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  x: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+  memo: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  book: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  pie: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>`,
+  wallet: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/><path d="M18 12h4v4h-4a2 2 0 0 1 0-4z"/></svg>`,
+  settings: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  scan: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>`,
+  edit: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`
+};
+
+// ===== 거래 행 렌더링 (4열 + 일직선 세로 구분선 + 왼쪽 컬러 계층 바) =====
+function renderTxRow(tx) {
+  let assetHtml = '';
+  let amtClass = 'trf-text';
+  let amtSub = '';
+
+  if (tx.splitRole === 'PARENT_TOTAL') {
+    assetHtml = `<span class="asset-line">${esc(getAccName(tx.fromAccountId))}</span>`;
+    amtSub = '총액';
+  } else if (tx.txType === 'TRANSFER') {
+    assetHtml = `<span class="asset-line">${esc(getAccName(tx.fromAccountId))}</span><span class="asset-arrow">→ ${esc(getAccName(tx.toAccountId))}</span>`;
+    amtClass = 'trf-text';
+  } else if (tx.txType === 'SAVING') {
+    assetHtml = `<span class="asset-line">${esc(getAccName(tx.fromAccountId))}</span><span class="asset-arrow">→ ${esc(getAccName(tx.toAccountId))}</span>`;
+    amtClass = 'sav-text';
+  } else if (tx.splitRole === 'SETTLEMENT_IN') {
+    assetHtml = `<span class="status-pill settle-in">정산받음</span><span class="asset-tiny">${esc(getAccName(tx.toAccountId))}</span>`;
+    amtClass = 'adv-amt';
+  } else if (tx.txType === 'INCOME') {
+    assetHtml = `<span class="asset-line">${esc(getAccName(tx.toAccountId))}</span>`;
+    amtClass = 'inc-text';
+  } else {
+    assetHtml = `<span class="asset-line">${esc(getAccName(tx.fromAccountId))}</span>`;
+    amtClass = 'exp-text';
+  }
+
+  return `
+    <div class="tx-row ${tx.splitRole === 'PARENT_TOTAL' ? 'is-parent' : ''}" data-action="open-tx" data-id="${tx.id}">
+      <div class="tx-cell tx-cat">${esc(tx.category || '-')}</div>
+      <div class="tx-cell tx-asset">${assetHtml}</div>
+      <div class="tx-cell tx-desc">${esc(tx.description || tx.merchantRaw || '(내용 없음)')}</div>
+      <div class="tx-cell tx-amt num ${amtClass}">${fmt(tx.amount)}${amtSub ? `<span class="amt-sub">${amtSub}</span>` : ''}</div>
+    </div>
+  `;
+}
+
+function renderChildRow(child) {
+  let pillHtml = '';
+  let amtClass = 'exp-text';
+  let roleClass = 'role-mine';
+
+  if (child.splitRole === 'MY_EXPENSE') {
+    pillHtml = `<span class="status-pill my-exp">내 지출</span>`;
+    amtClass = 'exp-text';
+    roleClass = 'role-mine';
+  } else if (child.splitRole === 'ADVANCE_PAY') {
+    const isSettled = child.settlementStatus === 'SETTLED';
+    pillHtml = `<span class="status-pill ${isSettled ? 'settled' : 'unsettled'}">${isSettled ? '대납·정산완료' : '대납·미정산'}</span>`;
+    amtClass = 'adv-amt';
+    roleClass = isSettled ? 'role-settled' : 'role-unsettled';
+  }
+
+  return `
+    <div class="tx-row is-child ${roleClass}" data-action="open-tx" data-id="${child.id}">
+      <div class="tx-cell tx-cat"></div>
+      <div class="tx-cell tx-asset">${pillHtml}</div>
+      <div class="tx-cell tx-desc">${esc(child.description || '(내용 없음)')}</div>
+      <div class="tx-cell tx-amt num ${amtClass}">${fmt(child.amount)}</div>
+    </div>
+  `;
+}
+
+function renderDayGroup(dateStr, list, showFullDate) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dowIdx = new Date(y, m - 1, d).getDay();
+  const dowClass = dowIdx === 0 ? 'sun' : dowIdx === 6 ? 'sat' : '';
+  const tots = getListTotals(list);
+  const memo = state.dailyMemos[dateStr] || '';
+
+  const topRows = list.filter((t) => !t.parentId);
+  const orphanChildren = list.filter((t) => t.parentId && !topRows.some((p) => p.id === t.parentId));
+
+  let rowsHtml = '';
+  for (const tx of topRows) {
+    rowsHtml += renderTxRow(tx);
+    if (tx.splitRole === 'PARENT_TOTAL') {
+      getChildren(tx.id).forEach((c) => { rowsHtml += renderChildRow(c); });
+    }
+  }
+  for (const c of orphanChildren) rowsHtml += renderChildRow(c);
+
+  return `
+    <div class="day-group">
+      <div class="day-header">
+        <div class="day-title-wrap">
+          <span class="day-num num">${showFullDate ? `${y}.${pad2(m)}.${pad2(d)}` : pad2(d)}</span>
+          <span class="day-dow ${dowClass}">${WEEKDAYS[dowIdx]}</span>
+          ${showFullDate ? '' : `<span class="day-sub num">${y}.${pad2(m)}</span>`}
+        </div>
+        <div class="day-right">
+          <div class="day-sums num">
+            ${tots.income ? `<span class="inc-text">+${fmtShort(tots.income)}</span>` : ''}
+            ${tots.expense ? `<span class="exp-text">-${fmtShort(tots.expense)}</span>` : ''}
+            ${tots.saving ? `<span class="sav-text">${fmtShort(tots.saving)}</span>` : ''}
+          </div>
+          <button class="memo-btn ${memo ? 'has-memo' : ''}" data-action="edit-daily-memo" data-date="${dateStr}" title="일별 메모">${icons.memo}</button>
+        </div>
+      </div>
+      ${memo ? `
+        <div class="daily-memo-bar" data-action="edit-daily-memo" data-date="${dateStr}">
+          <span class="memo-tag">일별 메모</span>
+          <span>${esc(memo)}</span>
+        </div>
+      ` : ''}
+      ${rowsHtml}
+    </div>
+  `;
+}
+
+// ===== 가계부 탭 (요약 바 하단 고정 + 슬림화 + 얇은 글씨) =====
+function renderLedgerTab() {
+  const isFiltered = !!state.searchQuery.trim() || hasActiveFilter();
+  const list = getFilteredTxForLedger();
+  const summary = isFiltered ? getListTotals(list) : getMonthTotals(state.year, state.month);
+  const fCount = countActiveFilters();
+
+  let activeChipsHtml = '';
+  if (hasActiveFilter()) {
+    const f = state.filter;
+    const chips = [];
+    if (f.dateFrom || f.dateTo) chips.push(`${f.dateFrom || '처음'} ~ ${f.dateTo || '끝'}`);
+    if (f.accountIds.length) chips.push('자산 ' + f.accountIds.map(getAccName).join(', '));
+    const tLabel = {EXPENSE:'지출',INCOME:'수입',TRANSFER:'이동',SAVING:'저축',UNSETTLED:'대납·미정산',SETTLED:'대납·정산완료',SETTLEMENT_IN:'정산받음'};
+    if (f.types.length) chips.push(f.types.map((t) => tLabel[t]).join(', '));
+    if (f.categories.length) chips.push(f.categories.join(', '));
+    if (f.minAmt !== '' || f.maxAmt !== '') chips.push(`${f.minAmt || 0}~${f.maxAmt || '∞'}원`);
+    activeChipsHtml = `
+      <div class="active-filters">
+        ${chips.map((c) => `<span class="f-chip">${esc(c)}</span>`).join('')}
+        <button class="f-chip-reset" data-action="reset-filter">초기화</button>
+      </div>
+    `;
+  }
+
+  const deferredHtml = state.deferredReviews.length ? `
+    <button class="deferred-banner" data-action="open-deferred">
+      <span>미확인 검수 ${state.deferredReviews.length}건 보류 중</span>
+      <span>지금 확인 ›</span>
+    </button>
+  ` : '';
+
+  let bodyHtml = '';
+  if (isFiltered || state.ledgerSub === 'daily') {
+    const byDate = {};
+    for (const tx of list) {
+      if (!byDate[tx.date]) byDate[tx.date] = [];
+      byDate[tx.date].push(tx);
+    }
+    const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+    if (isFiltered) {
+      bodyHtml += `<div class="filter-banner"><span>검색·필터 결과 ${list.length}건</span><span>지출 ${fmt(summary.expense)}</span></div>`;
+    }
+    bodyHtml += `<div class="ledger-head"><div>분류</div><div>상태/자산</div><div>내용</div><div>금액</div></div>`;
+    bodyHtml += dates.length
+      ? dates.map((d) => renderDayGroup(d, byDate[d], isFiltered)).join('')
+      : `<div class="empty-state">조건에 맞는 내역이 없습니다.</div>`;
+  } else if (state.ledgerSub === 'calendar') {
+    bodyHtml += renderCalendarView(list);
+  } else {
+    bodyHtml += renderMonthlyView();
+  }
+
+  return `
+    <div class="topbar">
+      <div class="month-nav">
+        <button data-action="prev-month" aria-label="이전 달">${icons.chevronL}</button>
+        <span class="month-label num">${state.year}년 ${state.month}월</span>
+        <button data-action="next-month" aria-label="다음 달">${icons.chevronR}</button>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn ${state.searchOpen || state.searchQuery ? 'active' : ''}" data-action="toggle-search" aria-label="검색">${icons.search}</button>
+        <button class="icon-btn ${fCount ? 'active' : ''}" data-action="open-filter" aria-label="필터">
+          ${icons.filter}
+          ${fCount ? `<span class="badge-count num">${fCount}</span>` : ''}
+        </button>
+      </div>
+    </div>
+
+    ${state.searchOpen ? `
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          ${icons.search}
+          <input id="search-input" type="text" placeholder="내용·자산명·분류·상대명 단순 글자 검색" value="${esc(state.searchQuery)}">
+        </div>
+        ${state.searchQuery ? `<button class="search-clear" data-action="clear-search">지우기</button>` : ''}
+      </div>
+    ` : ''}
+
+    ${activeChipsHtml}
+
+    ${!isFiltered ? `
+      <div class="subtabs">
+        <button class="subtab ${state.ledgerSub === 'daily' ? 'active' : ''}" data-action="ledger-sub" data-val="daily">일일</button>
+        <button class="subtab ${state.ledgerSub === 'calendar' ? 'active' : ''}" data-action="ledger-sub" data-val="calendar">달력</button>
+        <button class="subtab ${state.ledgerSub === 'monthly' ? 'active' : ''}" data-action="ledger-sub" data-val="monthly">월별</button>
+      </div>
+    ` : ''}
+
+    ${deferredHtml}
+    <div class="main-scroll with-summary-dock">${bodyHtml}</div>
+
+    <div class="summary-dock num">
+      <div class="summary-cell"><div class="summary-label">지출</div><div class="summary-val exp-text">${fmtShort(summary.expense)}</div></div>
+      <div class="summary-cell"><div class="summary-label">수입</div><div class="summary-val inc-text">${fmtShort(summary.income)}</div></div>
+      <div class="summary-cell"><div class="summary-label">저축</div><div class="summary-val sav-text">${fmtShort(summary.saving)}</div></div>
+      <div class="summary-cell"><div class="summary-label">합계</div><div class="summary-val net-text">${summary.net >= 0 ? '+' : '-'}${fmtShort(summary.net)}</div></div>
+    </div>
+  `;
+}
+
+function renderCalendarView(list) {
+  const firstDow = new Date(state.year, state.month - 1, 1).getDay();
+  const lastDay = new Date(state.year, state.month, 0).getDate();
+  const byDay = {};
+  for (const tx of list) {
+    const day = Number(tx.date.split('-')[2]);
+    if (!byDay[day]) byDay[day] = { exp: 0, inc: 0, items: [] };
+    byDay[day].items.push(tx);
+    if (tx.includeInTotals) {
+      if (tx.txType === 'EXPENSE') byDay[day].exp += tx.amount;
+      if (tx.txType === 'INCOME') byDay[day].inc += tx.amount;
+    }
+  }
+  const selDay = Math.min(state.selectedCalDay, lastDay);
+  const selDateStr = `${state.year}-${pad2(state.month)}-${pad2(selDay)}`;
+
+  let cells = '';
+  for (let i = 0; i < firstDow; i++) cells += `<div class="cal-cell empty"></div>`;
+  for (let d = 1; d <= lastDay; d++) {
+    const dow = (firstDow + d - 1) % 7;
+    const cls = `${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''} ${d === selDay ? 'selected' : ''}`;
+    const info = byDay[d];
+    const hasMemo = !!state.dailyMemos[`${state.year}-${pad2(state.month)}-${pad2(d)}`];
+    cells += `
+      <div class="cal-cell ${cls}" data-action="select-cal-day" data-day="${d}">
+        <span class="cal-day-num num">${d}</span>
+        ${info?.inc ? `<span class="cal-num num inc-text">${fmtShort(info.inc)}</span>` : ''}
+        ${info?.exp ? `<span class="cal-num num exp-text">${fmtShort(info.exp)}</span>` : ''}
+        ${hasMemo ? `<span class="cal-memo-dot"></span>` : ''}
+      </div>
+    `;
+  }
+  const trailing = (7 - ((firstDow + lastDay) % 7)) % 7;
+  for (let i = 0; i < trailing; i++) cells += `<div class="cal-cell empty"></div>`;
+
+  const dayItems = byDay[selDay]?.items || [];
+  return `
+    <div class="cal-wrap">
+      <div class="cal-weekdays">${WEEKDAYS.map((w, i) => `<div class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('')}</div>
+      <div class="cal-grid">${cells}</div>
+    </div>
+    <div class="ledger-head"><div>분류</div><div>상태/자산</div><div>내용</div><div>금액</div></div>
+    ${dayItems.length || state.dailyMemos[selDateStr]
+      ? renderDayGroup(selDateStr, dayItems, false)
+      : `<div class="empty-state">${state.month}월 ${selDay}일 기록이 없습니다.</div>`}
+  `;
+}
+
+function renderMonthlyView() {
+  const months = [{ y: 2026, m: 10 }, { y: 2026, m: 9 }, { y: 2026, m: 8 }];
+  return `
+    <div class="monthly-list">
+      ${months.map(({ y, m }) => {
+        const t = getMonthTotals(y, m);
+        const cnt = state.transactions.filter((tx) => tx.date.startsWith(ymKey(y, m)) && !tx.parentId).length;
+        return `
+          <div class="monthly-row" data-action="jump-month" data-y="${y}" data-m="${m}">
+            <div>
+              <div class="monthly-name num">${y}년 ${m}월</div>
+              <div class="monthly-meta">내역 ${cnt}건 · 눌러서 일일 보기</div>
+            </div>
+            <div class="monthly-nums num">
+              <span class="inc-text">수입 ${fmt(t.income)}</span>
+              <span class="exp-text">지출 ${fmt(t.expense)}</span>
+              ${t.saving ? `<span class="sav-text">저축 ${fmt(t.saving)}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+// ===== 통계 탭 =====
+function renderStatsTab() {
+  const prefix = ymKey(state.year, state.month);
+  let bodyHtml = '';
+
+  if (state.statsSub === 'budget') {
+    bodyHtml = `
+      <div class="section-label"><span>${state.month}월 분류별 예산</span><span class="faint">항목을 눌러 수정</span></div>
+      ${state.budgets.map((b) => {
+        const used = state.transactions
+          .filter((t) => t.date.startsWith(prefix) && t.includeInTotals && t.txType === 'EXPENSE' && t.category === b.category)
+          .reduce((s, t) => s + t.amount, 0);
+        const pct = b.amount ? Math.round((used / b.amount) * 100) : 0;
+        const over = used > b.amount;
+        return `
+          <div class="budget-card" data-action="edit-budget" data-cat="${esc(b.category)}">
+            <div class="budget-top">
+              <span class="budget-name">${esc(b.category)}</span>
+              <span class="budget-pct num ${over ? 'exp-text' : 'muted'}">${pct}%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.min(pct, 100)}%; background:${over ? 'var(--expense)' : getCatColor(b.category)}"></div></div>
+            <div class="budget-sub num">
+              <span>사용 ${fmt(used)}</span>
+              <span>${over ? `${fmt(used - b.amount)} 초과` : `남음 ${fmt(b.amount - used)}`} / 예산 ${fmt(b.amount)}</span>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
+  } else {
+    const type = state.statsSub === 'income' ? 'INCOME' : 'EXPENSE';
+    const map = {};
+    let total = 0;
+    for (const tx of state.transactions) {
+      if (!tx.date.startsWith(prefix) || !tx.includeInTotals || tx.txType !== type) continue;
+      map[tx.category] = (map[tx.category] || 0) + tx.amount;
+      total += tx.amount;
+    }
+    const items = Object.entries(map).sort((a, b) => b[1] - a[1]);
+
+    const r = 52, circ = 2 * Math.PI * r;
+    let offset = 0;
+    const segs = items.map(([cat, amt]) => {
+      const dash = (total ? amt / total : 0) * circ;
+      const s = `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${getCatColor(cat)}" stroke-width="20" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)"/>`;
+      offset += dash;
+      return s;
+    }).join('');
+
+    bodyHtml = `
+      <div class="chart-card">
+        <div class="donut-wrap">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--bg-chip)" stroke-width="20"/>
+            ${segs}
+            <text x="70" y="65" text-anchor="middle" class="donut-center-label">${type === 'EXPENSE' ? '총 지출' : '총 수입'}</text>
+            <text x="70" y="83" text-anchor="middle" class="donut-center-val num">${fmtShort(total)}원</text>
+          </svg>
+        </div>
+      </div>
+      <div class="section-label"><span>분류별 순위</span><span class="faint">항목 탭 시 내역 필터 이동</span></div>
+      ${items.length ? `
+        <div class="stat-list">
+          ${items.map(([cat, amt]) => {
+            const pct = total ? Math.round((amt / total) * 100) : 0;
+            return `
+              <div class="stat-item" data-action="jump-filter-cat" data-cat="${esc(cat)}" data-type="${type}">
+                <span class="stat-pct num" style="background:${getCatColor(cat)}">${pct}%</span>
+                <div class="stat-mid">
+                  <div class="stat-name-row">
+                    <span class="stat-name">${esc(cat)}</span>
+                    <span class="stat-amt num">${fmt(amt)}</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${getCatColor(cat)}"></div></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : `<div class="empty-state">${state.month}월 ${type === 'EXPENSE' ? '지출' : '수입'} 내역이 없습니다.</div>`}
+    `;
+  }
+
+  return `
+    <div class="topbar">
+      <div class="month-nav">
+        <button data-action="prev-month">${icons.chevronL}</button>
+        <span class="month-label num">${state.year}년 ${state.month}월</span>
+        <button data-action="next-month">${icons.chevronR}</button>
+      </div>
+      <span class="faint" style="font-size:12px;font-weight:600;">통계</span>
+    </div>
+    <div class="subtabs">
+      <button class="subtab ${state.statsSub === 'expense' ? 'active' : ''}" data-action="stats-sub" data-val="expense">지출</button>
+      <button class="subtab ${state.statsSub === 'income' ? 'active' : ''}" data-action="stats-sub" data-val="income">수입</button>
+      <button class="subtab ${state.statsSub === 'budget' ? 'active' : ''}" data-action="stats-sub" data-val="budget">예산</button>
+    </div>
+    <div class="main-scroll">${bodyHtml}</div>
+  `;
+}
+
+// ===== 자산 탭 =====
+function renderAssetsTab() {
+  const balances = state.accounts.map((a) => ({ ...a, bal: calcAccountBalance(a.id) }));
+  const totalBal = balances.reduce((s, a) => s + a.bal, 0);
+  const unsettled = getUnsettledList();
+  const unsettledSum = unsettled.reduce((s, t) => s + t.amount, 0);
+
+  const groups = [
+    { key: 'CASH', title: '현금' },
+    { key: 'BANK_PAY', title: '통장 · 페이' },
+    { key: 'CHECK_CARD', title: '카드' }
+  ];
+
+  return `
+    <div class="topbar">
+      <span class="topbar-title">자산</span>
+      <button class="faint" style="font-size:12px;font-weight:600;" data-action="open-asset-manager">관리 ›</button>
+    </div>
+    <div class="main-scroll">
+      <div class="asset-hero">
+        <div class="asset-hero-label">총 자산 (등록 자산 합계)</div>
+        <div class="asset-hero-val num">${fmt(totalBal)}</div>
+        <div class="asset-hero-note">초기 잔액 + 입력 내역 기준 단순 +/− 합산 · 은행 실제 잔액 자동 대사 없음</div>
+      </div>
+
+      ${groups.map((g) => {
+        const items = balances.filter((a) => a.type === g.key || (g.key === 'CHECK_CARD' && a.type === 'CREDIT_CARD'));
+        if (!items.length) return '';
+        const gSum = items.reduce((s, a) => s + a.bal, 0);
+        return `
+          <div class="section-label"><span>${g.title}</span><span class="num">${fmt(gSum)}</span></div>
+          <div class="group-card">
+            ${items.map((a) => `
+              <div class="asset-row" data-action="jump-filter-account" data-id="${a.id}">
+                <div class="asset-left">
+                  <span class="asset-dot" style="background:${a.color}"></span>
+                  <div>
+                    <div class="asset-name">${esc(a.name)}</div>
+                    <div class="asset-sub">${a.linkedAccountId ? `연결: ${esc(getAccName(a.linkedAccountId))}` : esc(a.institution)}</div>
+                  </div>
+                </div>
+                <div class="asset-bal num ${a.bal < 0 ? 'exp-text' : ''}">${fmt(a.bal)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('')}
+
+      <div class="section-label">
+        <span>대납 · 미정산 (받을 돈)</span>
+        <span class="num adv-text">${unsettled.length}건 · ${fmt(unsettledSum)}</span>
+      </div>
+      <div class="group-card">
+        ${unsettled.length ? unsettled.map((t) => `
+          <div class="unsettled-row" data-action="open-tx" data-id="${t.id}">
+            <div class="unsettled-info">
+              <div class="unsettled-title">${esc(t.counterpartyName || '이름 미지정')} · ${esc(t.description)}</div>
+              <div class="unsettled-meta num">${t.date} · 눌러서 정산 또는 내역 확인</div>
+            </div>
+            <div class="unsettled-amt num">${fmt(t.amount)}</div>
+          </div>
+        `).join('') : `<div style="padding:14px;text-align:center;font-size:12.5px;color:var(--text-tertiary);">현재 미정산 내역이 없습니다.</div>`}
+      </div>
+    </div>
+  `;
+}
+
+// ===== 설정 탭 =====
+function renderSettingsTab() {
+  return `
+    <div class="topbar">
+      <span class="topbar-title">설정</span>
+      <span class="offline-badge" style="font-size:11px;"><span class="offline-dot"></span>인터넷 권한 0%</span>
+    </div>
+    <div class="main-scroll">
+      <div class="section-label">화면</div>
+      <div class="group-card">
+        <div class="settings-row" data-action="toggle-theme">
+          <div>
+            <div class="settings-title">다크 모드</div>
+            <div class="settings-desc">${state.theme === 'dark' ? '퓨어 차콜 · 민트 다크 화면' : '클린 민트그레이 밝은 화면'}</div>
+          </div>
+          <div class="toggle-switch ${state.theme === 'dark' ? 'on' : ''}"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="section-label">장부 관리</div>
+      <div class="group-card">
+        <div class="settings-row" data-action="open-asset-manager">
+          <div>
+            <div class="settings-title">자산 및 초기 잔액 관리</div>
+            <div class="settings-desc">등록 자산 ${state.accounts.length}개 · 현금/통장·페이/카드</div>
+          </div>
+          <span class="faint">›</span>
+        </div>
+        <div class="settings-row" data-action="open-cat-manager">
+          <div>
+            <div class="settings-title">분류 편집</div>
+            <div class="settings-desc">현재 분류 ${state.categories.length}개</div>
+          </div>
+          <span class="faint">›</span>
+        </div>
+        <div class="settings-row" data-action="open-budget-tab">
+          <div>
+            <div class="settings-title">월별 · 분류별 예산 설정</div>
+            <div class="settings-desc">예산 항목 ${state.budgets.length}개</div>
+          </div>
+          <span class="faint">›</span>
+        </div>
+      </div>
+
+      <div class="section-label">데이터 · 보안</div>
+      <div class="group-card">
+        <div class="settings-row" data-action="open-db-migration">
+          <div>
+            <div class="settings-title">좋은 가계부 .db 파일 이관</div>
+            <div class="settings-desc">알림 로그 제외 후 핵심 데이터만 가져오기</div>
+          </div>
+          <span class="faint">›</span>
+        </div>
+        <div class="settings-row" data-action="mock-backup">
+          <div>
+            <div class="settings-title">로컬 백업 내보내기 (.db)</div>
+            <div class="settings-desc">외부 서버 전송 없이 기기 저장소에만 저장</div>
+          </div>
+          <span class="faint">›</span>
+        </div>
+      </div>
+
+      <div class="section-label">오프라인 보안 정보</div>
+      <div class="group-card">
+        <div style="padding:12px 14px;font-size:12px;color:var(--text-secondary);line-height:1.55;">
+          앱에 <b>INTERNET</b> 권한이 없어 외부 서버로 금융 데이터가 전송될 수 없습니다.<br>
+          캡처 인식은 <b>PaddleOCR + ONNX Runtime + llama.cpp</b> 로컬 엔진으로 기기 내부에서만 동작합니다.
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== 모달 렌더링 (바텀시트 vs 풀스크린 페이지 정석 분리) =====
+function renderModal() {
+  const m = state.modal;
+  if (!m) return '';
+  // 바텀시트 (가볍고 빠른 선택)
+  if (m.type === 'filter') return renderFilterSheet();
+  if (m.type === 'daily-memo') return renderDailyMemoSheet(m);
+  if (m.type === 'budget-edit') return renderBudgetEditSheet(m);
+  // 풀스크린 페이지 (← 뒤로가기: 입력 · 편집 · 관리)
+  if (m.type === 'tx-detail') return renderTxDetailPage(m.txId);
+  if (m.type === 'split') return renderSplitPage(m);
+  if (m.type === 'manual') return renderManualPage(m);
+  if (m.type === 'asset-manager') return renderAssetManagerPage();
+  if (m.type === 'cat-manager') return renderCatManagerPage();
+  if (m.type === 'db-migration') return renderDbMigrationPage(m);
+  if (m.type === 'auto-import') return renderAutoImportPage(m);
+  return '';
+}
+
+function renderFilterSheet() {
+  const df = state.modal.draft;
+  const typeOpts = [
+    ['EXPENSE','지출'],['INCOME','수입'],['TRANSFER','이동'],['SAVING','저축'],
+    ['UNSETTLED','대납·미정산'],['SETTLED','대납·정산완료'],['SETTLEMENT_IN','정산받음']
+  ];
+  const catNames = [...new Set(state.categories.map((c) => c.name))];
+
+  return `
+    <div class="backdrop" data-action="close-modal-bg">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <span class="sheet-title">필터</span>
+          <button class="icon-btn" data-action="close-modal">${icons.x}</button>
+        </div>
+        <div class="sheet-body">
+          <div class="field">
+            <label class="field-label">기간</label>
+            <div class="row-2">
+              <input class="input num" type="date" id="flt-from" value="${esc(df.dateFrom)}">
+              <input class="input num" type="date" id="flt-to" value="${esc(df.dateTo)}">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">자산</label>
+            <div class="chip-group">
+              ${state.accounts.map((a) => `<button class="chip ${df.accountIds.includes(a.id) ? 'active' : ''}" data-action="flt-toggle-acc" data-id="${a.id}">${esc(a.name)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">거래 유형</label>
+            <div class="chip-group">
+              ${typeOpts.map(([k, lbl]) => `<button class="chip ${df.types.includes(k) ? 'active' : ''}" data-action="flt-toggle-type" data-val="${k}">${lbl}</button>`).join('')}
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">분류</label>
+            <div class="chip-group">
+              ${catNames.map((n) => `<button class="chip ${df.categories.includes(n) ? 'active' : ''}" data-action="flt-toggle-cat" data-val="${esc(n)}">${esc(n)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">금액 범위 (원)</label>
+            <div class="row-2">
+              <input class="input num" type="number" id="flt-min" placeholder="최소 금액" value="${esc(df.minAmt)}">
+              <input class="input num" type="number" id="flt-max" placeholder="최대 금액" value="${esc(df.maxAmt)}">
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot">
+          <button class="btn btn-secondary" data-action="flt-clear-draft">초기화</button>
+          <button class="btn btn-primary" data-action="flt-apply">적용</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDailyMemoSheet(m) {
+  return `
+    <div class="backdrop" data-action="close-modal-bg">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <span class="sheet-title num">${m.date} 일별 메모</span>
+          <button class="icon-btn" data-action="close-modal">${icons.x}</button>
+        </div>
+        <div class="sheet-body">
+          <textarea class="textarea" id="daily-memo-text" placeholder="이날 있었던 특이사항을 간단히 적어 두세요.">${esc(state.dailyMemos[m.date] || '')}</textarea>
+        </div>
+        <div class="sheet-foot">
+          <button class="btn btn-secondary" data-action="close-modal">취소</button>
+          <button class="btn btn-primary" data-action="save-daily-memo" data-date="${m.date}">저장</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderBudgetEditSheet(m) {
+  const b = state.budgets.find((x) => x.category === m.category);
+  return `
+    <div class="backdrop" data-action="close-modal-bg">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <span class="sheet-title">${esc(m.category)} 월 예산</span>
+          <button class="icon-btn" data-action="close-modal">${icons.x}</button>
+        </div>
+        <div class="sheet-body">
+          <label class="field-label">예산 금액 (원)</label>
+          <input class="input num" type="number" id="budget-amt-input" value="${b?.amount || 0}">
+        </div>
+        <div class="sheet-foot">
+          <button class="btn btn-secondary" data-action="close-modal">취소</button>
+          <button class="btn btn-primary" data-action="save-budget" data-cat="${esc(m.category)}">저장</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function pageWrap(title, bodyHtml, footHtml) {
+  return `
+    <div class="fullscreen-modal">
+      <div class="fullscreen-head">
+        <button class="icon-btn" data-action="close-modal" aria-label="뒤로">${icons.back}</button>
+        <span class="fullscreen-title">${title}</span>
+        <span style="width:34px;"></span>
+      </div>
+      <div class="fullscreen-body">${bodyHtml}</div>
+      ${footHtml ? `<div class="fullscreen-foot">${footHtml}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderTxDetailPage(txId) {
+  const tx = state.transactions.find((t) => t.id === txId);
+  if (!tx) return '';
+  const canSplit = tx.txType === 'EXPENSE' && tx.splitRole === 'NONE';
+  const canManualSettle = tx.splitRole === 'ADVANCE_PAY' && tx.settlementStatus === 'UNSETTLED';
+
+  const body = `
+    <div class="info-box" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:12px;color:var(--text-secondary);" class="num">${tx.date} ${tx.time || ''}</div>
+        <div style="font-size:13.5px;font-weight:700;margin-top:2px;">
+          ${tx.splitRole === 'PARENT_TOTAL' ? '원본 총액 (지출 합계 미반영)' :
+            tx.splitRole === 'MY_EXPENSE' ? '내 지출 (세부단)' :
+            tx.splitRole === 'ADVANCE_PAY' ? (tx.settlementStatus === 'SETTLED' ? '대납·정산완료' : '대납·미정산') :
+            tx.splitRole === 'SETTLEMENT_IN' ? '정산받음 (수입 합계 미반영)' :
+            ({EXPENSE:'지출',INCOME:'수입',TRANSFER:'이동',SAVING:'저축'}[tx.txType] || tx.txType)}
+        </div>
+      </div>
+      <div style="font-size:20px;font-weight:700;" class="num">${fmt(tx.amount)}</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">분류</label>
+      <select class="select" id="tx-edit-cat">
+        ${state.categories.map((c) => `<option value="${esc(c.name)}" ${c.name === tx.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label">내용</label>
+      <textarea class="textarea" id="tx-edit-desc" placeholder="상세 내역이나 메모를 자유롭게 적어 주세요.">${esc(tx.description)}</textarea>
+    </div>
+
+    ${tx.splitRole === 'ADVANCE_PAY' ? `
+      <div class="field">
+        <label class="field-label">상대방 본명 석 자 (입금 자동 매칭용)</label>
+        <input class="input" id="tx-edit-cp" value="${esc(tx.counterpartyName)}">
+      </div>
+    ` : ''}
+
+    ${canSplit ? `
+      <button class="btn btn-advance" style="width:100%;margin-top:6px;" data-action="open-split" data-id="${tx.id}">
+        대납 분할하기
+      </button>
+    ` : ''}
+    ${canManualSettle ? `
+      <button class="btn btn-advance" style="width:100%;margin-top:6px;" data-action="manual-settle" data-id="${tx.id}">
+        지금 수동으로 정산완료 처리
+      </button>
+    ` : ''}
+  `;
+
+  const foot = `
+    ${tx.splitRole === 'NONE' ? `<button class="btn btn-danger btn-sm" data-action="delete-tx" data-id="${tx.id}">삭제</button>` : ''}
+    <button class="btn btn-secondary" data-action="close-modal">취소</button>
+    <button class="btn btn-primary" data-action="save-tx" data-id="${tx.id}">저장</button>
+  `;
+  return pageWrap('내역 상세 · 편집', body, foot);
+}
+
+function renderSplitPage(m) {
+  const tx = state.transactions.find((t) => t.id === m.txId);
+  if (!tx) return '';
+  const body = `
+    <div class="info-box highlight">
+      <div class="info-box-title num">원본 총액 유지: ${fmt(tx.amount)} (${esc(getAccName(tx.fromAccountId))})</div>
+      <div class="info-box-text">대납 대상자 행을 추가해 금액을 입력하면 남은 금액에 따라 <b>내 지출</b>과 대납 세부단이 자동으로 생성됩니다.</div>
+    </div>
+    ${renderSplitRowsEditor(tx.amount, m.rows, 'split')}
+  `;
+  const foot = `
+    <button class="btn btn-secondary" data-action="open-tx" data-id="${tx.id}">이전</button>
+    <button class="btn btn-primary" data-action="apply-split" data-id="${tx.id}">분할 적용</button>
+  `;
+  return pageWrap('대납 분할', body, foot);
+}
+
+function renderManualPage(m) {
+  const txType = m.txType || 'EXPENSE';
+  const cats = state.categories.filter((c) => {
+    if (txType === 'TRANSFER') return c.txType === 'TRANSFER';
+    if (txType === 'SAVING') return c.txType === 'SAVING';
+    return c.txType === txType;
+  });
+
+  const body = `
+    <div class="field">
+      <div class="seg">
+        ${[['EXPENSE','지출'],['INCOME','수입'],['TRANSFER','이동'],['SAVING','저축']].map(([k, lbl]) => `
+          <button class="${txType === k ? 'active' : ''}" data-action="manual-type" data-val="${k}">${lbl}</button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="row-2 field">
+      <div>
+        <label class="field-label">날짜</label>
+        <input class="input num" type="date" id="man-date" value="${esc(m.date)}">
+      </div>
+      <div>
+        <label class="field-label">금액 (원)</label>
+        <input class="input num" type="number" id="man-amt" placeholder="0" value="${esc(m.amount)}">
+      </div>
+    </div>
+
+    ${txType !== 'INCOME' ? `
+      <div class="field">
+        <label class="field-label">${txType === 'EXPENSE' ? '결제 자산' : '출금 자산'}</label>
+        <select class="select" id="man-from">
+          ${state.accounts.map((a) => `<option value="${a.id}" ${a.id === Number(m.fromId) ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}
+        </select>
+      </div>
+    ` : ''}
+
+    ${txType !== 'EXPENSE' ? `
+      <div class="field">
+        <label class="field-label">${txType === 'INCOME' ? '입금 자산' : '입금(저축) 자산'}</label>
+        <select class="select" id="man-to">
+          ${state.accounts.map((a) => `<option value="${a.id}" ${a.id === Number(m.toId) ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}
+        </select>
+      </div>
+    ` : ''}
+
+    <div class="field">
+      <label class="field-label">분류</label>
+      <select class="select" id="man-cat">
+        ${cats.map((c) => `<option value="${esc(c.name)}" ${c.name === m.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label">내용</label>
+      <input class="input" id="man-desc" placeholder="상세 내역을 자유롭게 입력" value="${esc(m.desc)}">
+    </div>
+
+    ${txType === 'EXPENSE' ? `
+      <div class="field" style="margin-top:6px;">
+        <button class="btn btn-advance" style="width:100%;" type="button" data-action="manual-toggle-split">
+          ${m.splitEnabled ? '대납 분할 닫기' : '대납 분할 설정하기'}
+        </button>
+        ${m.splitEnabled ? renderSplitRowsEditor(Number(m.amount) || 0, m.splitRows, 'man-split') : ''}
+      </div>
+    ` : ''}
+  `;
+
+  const foot = `
+    <button class="btn btn-secondary" data-action="close-modal">취소</button>
+    <button class="btn btn-primary" data-action="save-manual">저장</button>
+  `;
+  return pageWrap('수동입력', body, foot);
+}
+
+function renderAssetManagerPage() {
+  const body = `
+    <div class="group-card" style="margin:0 0 14px;">
+      ${state.accounts.map((a) => `
+        <div class="settings-row" style="cursor:default;">
+          <div>
+            <div style="font-size:13.5px;font-weight:600;">${esc(a.name)}</div>
+            <div style="font-size:11px;color:var(--text-tertiary);">초기 잔액 (단순 +/− 기준)</div>
+          </div>
+          <input class="input num" style="width:128px;text-align:right;padding:6px 8px;" type="number" data-action-init="${a.id}" value="${a.initialBalance}">
+        </div>
+      `).join('')}
+    </div>
+    <div class="info-box">
+      <div class="field-label">새 자산 추가</div>
+      <div class="row-2" style="margin-bottom:8px;">
+        <input class="input" id="new-acc-name" placeholder="예: 우리은행">
+        <select class="select" id="new-acc-type">
+          <option value="BANK_PAY">통장 · 페이</option>
+          <option value="CASH">현금</option>
+          <option value="CHECK_CARD">체크카드</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary" style="width:100%;" data-action="add-asset">자산 추가</button>
+    </div>
+  `;
+  return pageWrap('자산 및 초기 잔액 관리', body, `<button class="btn btn-primary" data-action="save-init-balances">저장</button>`);
+}
+
+function renderCatManagerPage() {
+  const body = `
+    <div class="info-box">
+      <div class="field-label" style="margin-bottom:8px;">등록된 분류</div>
+      <div class="chip-group">
+        ${state.categories.map((c) => `
+          <span class="chip">${esc(c.name)} <span style="font-weight:400;color:var(--text-tertiary);">${{EXPENSE:'지출',INCOME:'수입',SAVING:'저축',TRANSFER:'이동',DEBT:'정산'}[c.txType]}</span></span>
+        `).join('')}
+      </div>
+    </div>
+    <div class="info-box">
+      <div class="field-label">새 분류 추가</div>
+      <div class="row-2" style="margin-bottom:8px;">
+        <input class="input" id="new-cat-name" placeholder="예: 반려동물">
+        <select class="select" id="new-cat-type">
+          <option value="EXPENSE">지출</option>
+          <option value="INCOME">수입</option>
+          <option value="SAVING">저축</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary" style="width:100%;" data-action="add-cat">분류 추가</button>
+    </div>
+  `;
+  return pageWrap('분류 편집', body, `<button class="btn btn-primary" data-action="close-modal">완료</button>`);
+}
+
+function renderDbMigrationPage(m) {
+  const body = `
+    <div class="info-box">
+      <div class="info-box-title">원본 백업 분석 결과 (약 121MB)</div>
+      <div class="info-box-text">
+        • <b>제외:</b> APP_PUSH_MESSAGE 알림 로그 2,056,780행<br>
+        • <b>이관:</b> CASHBOOK 3,382행 (month +1 자동 보정)<br>
+        • <b>이관:</b> ASSET 12행 (초기 잔액 포함) · CATEGORY 31행<br>
+        • <b>이관:</b> BUDGET 7행 · FAN 미정산 4행
+      </div>
+    </div>
+    ${m.done ? `
+      <div class="info-box" style="background:var(--settled-bg);border-color:rgba(15,118,110,0.3);">
+        <div class="info-box-title set-text">이관 완료 (시뮬레이션)</div>
+        <div class="info-box-text">기존 내역 3,382건의 초기 자동 분류 빈도 사전도 로컬에 생성되었습니다.</div>
+      </div>
+    ` : ''}
+  `;
+  const foot = `
+    <button class="btn btn-secondary" data-action="close-modal">닫기</button>
+    ${!m.done ? `<button class="btn btn-primary" data-action="run-db-migration">원클릭 이관 실행</button>` : ''}
+  `;
+  return pageWrap('좋은 가계부 .db 이관', body, foot);
+}
+
+// ===== 자동입력 4단계 풀스크린 페이지 =====
+function renderAutoImportPage(m) {
+  const stepDots = [1, 2, 3, 4].map((s) => `<div class="step-dot ${m.step === s ? 'active' : m.step > s ? 'done' : ''}"></div>`).join('');
+  let bodyHtml = '';
+  let footHtml = '';
+
+  if (m.step === 1) {
+    const acc = getAcc(m.accountId);
+    const lastItems = state.transactions.filter((t) => t.date === '2026-10-10');
+    bodyHtml = `
+      <div class="info-box highlight">
+        <div class="info-box-title">Step 1 · 자산 선택 및 경계일 사전 안내</div>
+        <div class="info-box-text">어떤 자산의 자료인지 고르면 마지막 기록일을 미리 보여드립니다.</div>
+      </div>
+      <div class="field">
+        <label class="field-label">1. 자산 선택</label>
+        <div class="chip-group">
+          ${[2, 3, 4, 5].map((id) => `<button class="chip ${m.accountId === id ? 'active' : ''}" data-action="ai-select-acc" data-id="${id}">${esc(getAccName(id))}</button>`).join('')}
+        </div>
+      </div>
+      <div class="info-box warn">
+        <div class="info-box-title num">${esc(acc?.name)} 마지막 기록일: 2026. 10. 10</div>
+        <div class="info-box-text">
+          10월 10일에 추가 내역이 있다면 <b>10일부터</b>, 아니라면 <b>그 이후 내역이 있는 날부터</b> 자료를 올려주세요.
+          <span style="display:block;margin-top:6px;padding:6px 8px;background:var(--bg-surface);border-radius:6px;" class="num">
+            ${lastItems.map((t) => `• ${t.time} ${esc(t.description)} ${fmt(t.amount)}`).join('<br>')}
+          </span>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">2. 시뮬레이션 자료 선택</label>
+        <div class="file-option ${m.source === 'capture' ? 'active' : ''}" data-action="ai-select-src" data-val="capture">
+          <div>
+            <div style="font-size:13px;font-weight:700;">캡처 3장 (10/10 경계일 ~ 10/30)</div>
+            <div style="font-size:11px;color:var(--text-tertiary);">날짜 잘림 · 이체 · 김명수 대납 입금 포함</div>
+          </div>
+          <span style="font-size:11px;font-weight:700;color:var(--accent);">AI+규칙</span>
+        </div>
+        <div class="file-option ${m.source === 'excel' ? 'active' : ''}" data-action="ai-select-src" data-val="excel">
+          <div>
+            <div style="font-size:13px;font-weight:700;">카카오페이 10월 엑셀 (.xlsx)</div>
+            <div style="font-size:11px;color:var(--text-tertiary);">AI/OCR 없이 규칙 기반 파서로 0.1초 추출</div>
+          </div>
+          <span style="font-size:11px;font-weight:700;color:var(--settled);">규칙 전용</span>
+        </div>
+      </div>
+    `;
+    footHtml = `<button class="btn btn-secondary" data-action="close-modal">취소</button><button class="btn btn-primary" data-action="ai-start">분석 시작</button>`;
+  } else if (m.step === 2) {
+    const steps = m.source === 'excel'
+      ? ['엑셀 시트 컬럼 자동 매핑', '기존 DB 중복 및 경계일 대조', '계좌 간 이동·대납 입금 매칭']
+      : ['긴 캡처 세로 타일링 (1200px 분할)', '로컬 OCR 텍스트·좌표 추출 (ONNX)', '초경량 로컬 LLM JSON 구조화 (llama.cpp)', '경계일 대조·이동 병합·대납 입금 매칭'];
+    bodyHtml = `
+      <div style="padding:28px 6px 12px;text-align:center;">
+        <div style="font-size:16px;font-weight:700;margin-bottom:4px;">온디바이스 분석 중...</div>
+        <div style="font-size:12px;color:var(--text-secondary);">외부 서버 전송 없이 스마트폰 내부에서만 처리합니다</div>
+      </div>
+      ${steps.map((s, i) => `
+        <div class="pipeline-step ${m.progress > i ? 'done' : m.progress === i ? 'running' : ''}">
+          <span>${m.progress > i ? '✓' : m.progress === i ? '●' : '○'}</span>
+          <span>${s}</span>
+        </div>
+      `).join('')}
+    `;
+    footHtml = `<button class="btn btn-secondary" disabled>분석 중...</button>`;
+  } else if (m.step === 3) {
+    const d = m.decisions;
+    bodyHtml = `
+      <div class="info-box highlight">
+        <div class="info-box-title">Step 3 · 저장 직전 검수 화면 (의심 건 3건)</div>
+        <div class="info-box-text">일반 신규 내역 <b>2건</b>은 자동 통과되었습니다. 아래 애매한 3건만 확인해 주세요.</div>
+      </div>
+
+      <div class="review-card">
+        <span class="review-kind dup">날짜 잘림 · 경계일 중복 의심</span>
+        <div class="review-title num">최상단 항목: GS25 역삼점 4,500원</div>
+        <div class="review-detail">날짜 헤더가 잘려 <b>날짜 미상</b>으로 읽혔습니다. 직전 기록인 <b>10월 10일 GS25 4,500원</b>과 같은 건인가요?</div>
+        <div class="review-opts">
+          <button class="review-opt ${d.dup === 'skip' ? 'active' : ''}" data-action="ai-decide" data-k="dup" data-v="skip">중복 제외</button>
+          <button class="review-opt ${d.dup === 'add' ? 'active' : ''}" data-action="ai-decide" data-k="dup" data-v="add">새 내역 추가</button>
+          <button class="review-opt ${d.dup === 'defer' ? 'active' : ''}" data-action="ai-decide" data-k="dup" data-v="defer">나중에 확인</button>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <span class="review-kind trf">계좌 간 이동 의심</span>
+        <div class="review-title num">10/22 신한은행 −50,000원 ↔ 토스 +50,000원</div>
+        <div class="review-detail">금액과 반대 부호가 일치하지만 캡처에 <b>거래 시각이 없어</b> 확인이 필요합니다.</div>
+        <div class="review-opts">
+          <button class="review-opt ${d.trf === 'merge' ? 'active' : ''}" data-action="ai-decide" data-k="trf" data-v="merge">이동으로 병합</button>
+          <button class="review-opt ${d.trf === 'sep' ? 'active' : ''}" data-action="ai-decide" data-k="trf" data-v="sep">별개 거래</button>
+          <button class="review-opt ${d.trf === 'defer' ? 'active' : ''}" data-action="ai-decide" data-k="trf" data-v="defer">나중에 확인</button>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <span class="review-kind stl">미정산 대납 입금 매칭</span>
+        <div class="review-title num">10/25 토스 +10,000원 (김명수)</div>
+        <div class="review-detail">10/16 설빙 3인 결제 중 <b>김명수 대납·미정산 10,000원</b>과 금액·본명이 일치합니다. (김철수는 미정산 유지)</div>
+        <div class="review-opts">
+          <button class="review-opt ${d.stl === 'link' ? 'active' : ''}" data-action="ai-decide" data-k="stl" data-v="link">정산 연결</button>
+          <button class="review-opt ${d.stl === 'income' ? 'active' : ''}" data-action="ai-decide" data-k="stl" data-v="income">그냥 수입</button>
+          <button class="review-opt ${d.stl === 'defer' ? 'active' : ''}" data-action="ai-decide" data-k="stl" data-v="defer">나중에 확인</button>
+        </div>
+      </div>
+    `;
+    footHtml = `<button class="btn btn-secondary" data-action="close-modal">취소</button><button class="btn btn-primary" data-action="ai-commit">확정 및 저장</button>`;
+  } else {
+    const r = m.report;
+    bodyHtml = `
+      <div class="info-box" style="background:var(--settled-bg);border-color:rgba(15,118,110,0.3);">
+        <div class="info-box-title set-text">반영 완료 리포트</div>
+        <div class="info-box-text" style="color:var(--text-primary);margin-top:6px;line-height:1.6;">
+          <b>${esc(getAccName(m.accountId))}</b><br>
+          반영 기간: <b class="num">2026. 10. 11 ~ 2026. 10. 30</b><br>
+          신규 반영: <b class="num">${r.added}건</b> · 중복 제외: <b class="num">${r.skipped}건</b><br>
+          이동 병합: <b class="num">${r.merged}건</b> · 정산 연결: <b class="num">${r.settled}건</b>
+          ${r.deferred ? `<br><span class="adv-text">보류(나중에 확인): <b>${r.deferred}건</b></span>` : ''}
+        </div>
+      </div>
+      ${r.settled ? `
+        <div class="info-box">
+          <div class="info-box-title">3인 중 1명 정산 완료 반영</div>
+          <div class="info-box-text">10월 16일 설빙 <b>김명수</b> 세부단만 <b>대납·정산완료</b>로 바뀌었고, 김철수는 계속 <b>대납·미정산</b>으로 유지됩니다.</div>
+        </div>
+      ` : ''}
+      <button class="btn btn-secondary" style="width:100%;" data-action="delete-screenshots" ${m.ssDeleted ? 'disabled' : ''}>
+        ${m.ssDeleted ? '원본 스크린샷 3장 삭제됨' : '원본 스크린샷 갤러리에서 삭제 (보안 권장)'}
+      </button>
+    `;
+    footHtml = `<button class="btn btn-primary" data-action="ai-finish">가계부에서 확인하기</button>`;
+  }
+
+  return `
+    <div class="fullscreen-modal">
+      <div class="fullscreen-head">
+        <button class="icon-btn" data-action="close-modal" aria-label="뒤로">${icons.back}</button>
+        <span class="fullscreen-title">자동입력</span>
+        <span style="width:34px;"></span>
+      </div>
+      <div style="background:var(--bg-surface);border-bottom:1px solid var(--border);">${stepDots}</div>
+      <div class="fullscreen-body">${bodyHtml}</div>
+      <div class="fullscreen-foot">${footHtml}</div>
+    </div>
+  `;
+}
+
+// ===== 전체 렌더 =====
+function render() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  const app = document.getElementById('app');
+
+  let content = '';
+  if (state.tab === 'ledger') content = renderLedgerTab();
+  else if (state.tab === 'stats') content = renderStatsTab();
+  else if (state.tab === 'assets') content = renderAssetsTab();
+  else content = renderSettingsTab();
+
+  const fabHtml = state.tab === 'ledger' ? `
+    ${state.fabOpen ? `
+      <div class="backdrop fab-backdrop" data-action="close-fab"></div>
+      <div class="fab-menu">
+        <button class="fab-menu-item" data-action="open-auto-import">
+          <span class="fab-dot">${icons.scan}</span>
+          <span>자동입력<span class="fab-sub">캡처 · 엑셀 올리기</span></span>
+        </button>
+        <button class="fab-menu-item" data-action="open-manual">
+          <span class="fab-dot manual">${icons.edit}</span>
+          <span>수동입력<span class="fab-sub">직접 내역 작성</span></span>
+        </button>
+      </div>
+    ` : ''}
+    <button class="fab" data-action="toggle-fab" aria-label="입력 추가">${state.fabOpen ? icons.x : icons.plus}</button>
+  ` : '';
+
+  app.innerHTML = `
+    <div class="status-bar">
+      <span class="num">20:53</span>
+      <span class="offline-badge"><span class="offline-dot"></span>오프라인 · INTERNET 권한 0%</span>
+    </div>
+    ${content}
+    ${fabHtml}
+    <nav class="bottom-nav">
+      <button class="nav-item ${state.tab === 'ledger' ? 'active' : ''}" data-action="tab" data-val="ledger">${icons.book}<span>가계부</span></button>
+      <button class="nav-item ${state.tab === 'stats' ? 'active' : ''}" data-action="tab" data-val="stats">${icons.pie}<span>통계</span></button>
+      <button class="nav-item ${state.tab === 'assets' ? 'active' : ''}" data-action="tab" data-val="assets">${icons.wallet}<span>자산</span></button>
+      <button class="nav-item ${state.tab === 'settings' ? 'active' : ''}" data-action="tab" data-val="settings">${icons.settings}<span>설정</span></button>
+    </nav>
+    ${renderModal()}
+    ${state.toast ? `<div class="toast">${esc(state.toast)}</div>` : ''}
+  `;
+
+  if (state.searchOpen && document.activeElement?.id !== 'search-input' && !state.modal) {
+    const si = document.getElementById('search-input');
+    if (si && window._focusSearch) {
+      si.focus();
+      si.setSelectionRange(si.value.length, si.value.length);
+      window._focusSearch = false;
+    }
+  }
+}
+
+// ===== 실시간 input 처리 (검색 & 다인원 대납 행 입력) =====
+function getCurrentSplitRows() {
+  if (state.modal?.type === 'split') return { rows: state.modal.rows, total: state.transactions.find((t) => t.id === state.modal.txId)?.amount || 0, prefix: 'split' };
+  if (state.modal?.type === 'manual' && state.modal.splitEnabled) return { rows: state.modal.splitRows, total: Number(state.modal.amount) || 0, prefix: 'man-split' };
+  return null;
+}
+
+function updateSplitSummaryLive() {
+  const ctx = getCurrentSplitRows();
+  if (!ctx) return;
+  const box = document.querySelector(`[data-split-summary="${ctx.prefix}"]`);
+  if (box) box.innerHTML = renderSplitSummaryInner(ctx.total, ctx.rows);
+}
+
+document.getElementById('app').addEventListener('input', (e) => {
+  if (e.target.id === 'search-input') {
+    state.searchQuery = e.target.value;
+    window._focusSearch = true;
+    render();
+    return;
+  }
+  if (e.target.id === 'man-amt' && state.modal?.type === 'manual') {
+    state.modal.amount = e.target.value;
+    updateSplitSummaryLive();
+    return;
+  }
+  if (e.target.dataset.splitField) {
+    const ctx = getCurrentSplitRows();
+    if (!ctx) return;
+    const idx = Number(e.target.dataset.idx);
+    const fld = e.target.dataset.splitField;
+    ctx.rows[idx][fld] = fld === 'amount' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value;
+    updateSplitSummaryLive();
+  }
+});
+
+// ===== 클릭 이벤트 위임 =====
+document.getElementById('app').addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const act = el.dataset.action;
+
+  if (act === 'close-modal-bg') { if (e.target === el) { state.modal = null; render(); } return; }
+  if (act === 'close-modal') { state.modal = null; render(); return; }
+  if (act === 'close-fab') { state.fabOpen = false; render(); return; }
+  if (act === 'toggle-fab') { state.fabOpen = !state.fabOpen; render(); return; }
+
+  if (act === 'tab') { state.tab = el.dataset.val; state.fabOpen = false; render(); }
+  else if (act === 'ledger-sub') { state.ledgerSub = el.dataset.val; render(); }
+  else if (act === 'stats-sub') { state.statsSub = el.dataset.val; render(); }
+  else if (act === 'prev-month') { state.month--; if (state.month < 1) { state.month = 12; state.year--; } render(); }
+  else if (act === 'next-month') { state.month++; if (state.month > 12) { state.month = 1; state.year++; } render(); }
+  else if (act === 'select-cal-day') { state.selectedCalDay = Number(el.dataset.day); render(); }
+  else if (act === 'jump-month') { state.year = Number(el.dataset.y); state.month = Number(el.dataset.m); state.ledgerSub = 'daily'; render(); }
+  else if (act === 'toggle-search') { state.searchOpen = !state.searchOpen; if (state.searchOpen) window._focusSearch = true; render(); }
+  else if (act === 'clear-search') { state.searchQuery = ''; window._focusSearch = true; render(); }
+  else if (act === 'open-filter') { state.modal = { type: 'filter', draft: JSON.parse(JSON.stringify(state.filter)) }; render(); }
+  else if (act === 'reset-filter') { state.filter = { dateFrom:'', dateTo:'', accountIds:[], types:[], categories:[], minAmt:'', maxAmt:'' }; render(); }
+  else if (act === 'flt-toggle-acc') { toggleArr(state.modal.draft.accountIds, Number(el.dataset.id)); syncFilterInputs(); render(); }
+  else if (act === 'flt-toggle-type') { toggleArr(state.modal.draft.types, el.dataset.val); syncFilterInputs(); render(); }
+  else if (act === 'flt-toggle-cat') { toggleArr(state.modal.draft.categories, el.dataset.val); syncFilterInputs(); render(); }
+  else if (act === 'flt-clear-draft') { state.modal.draft = { dateFrom:'', dateTo:'', accountIds:[], types:[], categories:[], minAmt:'', maxAmt:'' }; render(); }
+  else if (act === 'flt-apply') { syncFilterInputs(); state.filter = JSON.parse(JSON.stringify(state.modal.draft)); state.modal = null; state.tab = 'ledger'; render(); }
+  else if (act === 'jump-filter-cat') {
+    state.filter = {
+      dateFrom: `${state.year}-${pad2(state.month)}-01`,
+      dateTo: `${state.year}-${pad2(state.month)}-${pad2(new Date(state.year, state.month, 0).getDate())}`,
+      accountIds: [], types: [el.dataset.type], categories: [el.dataset.cat], minAmt: '', maxAmt: ''
+    };
+    state.tab = 'ledger'; render();
+  } else if (act === 'jump-filter-account') {
+    state.filter = { dateFrom:'', dateTo:'', accountIds:[Number(el.dataset.id)], types:[], categories:[], minAmt:'', maxAmt:'' };
+    state.tab = 'ledger'; render();
+  } else if (act === 'open-tx') {
+    state.modal = { type: 'tx-detail', txId: Number(el.dataset.id) }; render();
+  } else if (act === 'save-tx') {
+    const tx = state.transactions.find((t) => t.id === Number(el.dataset.id));
+    if (tx) {
+      tx.category = document.getElementById('tx-edit-cat').value;
+      tx.description = document.getElementById('tx-edit-desc').value.trim();
+      const cp = document.getElementById('tx-edit-cp');
+      if (cp) tx.counterpartyName = cp.value.trim();
+    }
+    state.modal = null; showToast('내역을 저장했습니다.');
+  } else if (act === 'delete-tx') {
+    const id = Number(el.dataset.id);
+    state.transactions = state.transactions.filter((t) => t.id !== id && t.parentId !== id);
+    state.modal = null; showToast('내역을 삭제했습니다.');
+  }
+
+  // 기존 거래에서 대납 분할 풀스크린 진입
+  else if (act === 'open-split') {
+    const tx = state.transactions.find((t) => t.id === Number(el.dataset.id));
+    state.modal = { type: 'split', txId: tx.id, rows: [{ name: '', amount: Math.round(tx.amount / 2) }] };
+    render();
+  } else if (act === 'split-quick') {
+    const tx = state.transactions.find((t) => t.id === state.modal.txId);
+    state.modal.rows = applyQuickSplit(state.modal.rows, tx.amount, el.dataset.val);
+    render();
+  } else if (act === 'split-add-row') {
+    state.modal.rows.push({ name: '', amount: '' });
+    render();
+  } else if (act === 'split-del-row') {
+    const idx = Number(el.dataset.idx);
+    if (state.modal.rows.length > 1) state.modal.rows.splice(idx, 1);
+    render();
+  } else if (act === 'apply-split') {
+    const tx = state.transactions.find((t) => t.id === Number(el.dataset.id));
+    const ok = createSplitChildren(tx, state.modal.rows);
+    if (ok) { state.modal = null; showToast('세부단이 자동 생성되었습니다.'); }
+  }
+
+  // 수동입력 풀스크린 + 내부 즉시 대납 분할
+  else if (act === 'open-manual') {
+    state.fabOpen = false;
+    state.modal = {
+      type: 'manual', txType: 'EXPENSE', date: `${state.year}-${pad2(state.month)}-16`,
+      amount: '', fromId: 2, toId: 3, category: '식비', desc: '',
+      splitEnabled: false, splitRows: [{ name: '', amount: '' }]
+    };
+    render();
+  } else if (act === 'manual-type') {
+    syncManualInputs();
+    state.modal.txType = el.dataset.val;
+    if (el.dataset.val !== 'EXPENSE') state.modal.splitEnabled = false;
+    render();
+  } else if (act === 'manual-toggle-split') {
+    syncManualInputs();
+    state.modal.splitEnabled = !state.modal.splitEnabled;
+    if (state.modal.splitEnabled && Number(state.modal.amount) > 0 && state.modal.splitRows.length === 1 && state.modal.splitRows[0].amount === '') {
+      state.modal.splitRows[0].amount = Math.round(Number(state.modal.amount) / 2);
+    }
+    render();
+  } else if (act === 'man-split-quick') {
+    syncManualInputs();
+    state.modal.splitRows = applyQuickSplit(state.modal.splitRows, Number(state.modal.amount) || 0, el.dataset.val);
+    render();
+  } else if (act === 'man-split-add-row') {
+    syncManualInputs();
+    state.modal.splitRows.push({ name: '', amount: '' });
+    render();
+  } else if (act === 'man-split-del-row') {
+    syncManualInputs();
+    const idx = Number(el.dataset.idx);
+    if (state.modal.splitRows.length > 1) state.modal.splitRows.splice(idx, 1);
+    render();
+  } else if (act === 'save-manual') {
+    syncManualInputs();
+    const m = state.modal;
+    const amt = Number(m.amount);
+    if (!amt || amt <= 0) { showToast('금액을 입력해 주세요.'); return; }
+    if (m.txType === 'EXPENSE' && m.splitEnabled) {
+      const valid = validateSplitRows(amt, m.splitRows);
+      if (!valid) return;
+      const parent = {
+        id: state.nextId++, parentId: null, splitRole: 'NONE', txType: 'EXPENSE',
+        date: m.date, time: '12:00', amount: amt,
+        fromAccountId: m.fromId, toAccountId: null, category: m.category,
+        counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+        merchantRaw: m.desc.trim(), description: m.desc.trim() || '(결제 내역)',
+        includeInTotals: true
+      };
+      state.transactions.push(parent);
+      createSplitChildren(parent, m.splitRows);
+      state.modal = null;
+      showToast('대납 분할 내역을 저장했습니다.');
+      return;
+    }
+    state.transactions.push({
+      id: state.nextId++, parentId: null, splitRole: 'NONE', txType: m.txType,
+      date: m.date, time: '12:00', amount: amt,
+      fromAccountId: m.txType === 'INCOME' ? null : m.fromId,
+      toAccountId: m.txType === 'EXPENSE' ? null : m.toId,
+      category: m.category, counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: m.desc.trim(), description: m.desc.trim() || '(내용 없음)',
+      includeInTotals: m.txType !== 'TRANSFER'
+    });
+    state.modal = null;
+    showToast('내역을 추가했습니다.');
+  }
+
+  else if (act === 'manual-settle') {
+    const tx = state.transactions.find((t) => t.id === Number(el.dataset.id));
+    if (tx) {
+      const stlId = state.nextId++;
+      tx.settlementStatus = 'SETTLED';
+      tx.settledByTxId = stlId;
+      state.transactions.push({
+        id: stlId, parentId: null, splitRole: 'SETTLEMENT_IN', txType: 'DEBT_COLLECT',
+        date: `${state.year}-${pad2(state.month)}-${pad2(Math.min(28, Number(tx.date.split('-')[2]) + 2))}`,
+        time: '12:00', amount: tx.amount, fromAccountId: null, toAccountId: 3, category: '정산',
+        counterpartyName: tx.counterpartyName, settlementStatus: 'NONE', settledByTxId: null,
+        merchantRaw: tx.counterpartyName, description: `${tx.description} 정산`, includeInTotals: false
+      });
+    }
+    state.modal = null; showToast('대납·정산완료 처리되었습니다.');
+  } else if (act === 'edit-daily-memo') { state.modal = { type: 'daily-memo', date: el.dataset.date }; render(); }
+  else if (act === 'save-daily-memo') {
+    const txt = document.getElementById('daily-memo-text').value.trim();
+    if (txt) state.dailyMemos[el.dataset.date] = txt; else delete state.dailyMemos[el.dataset.date];
+    state.modal = null; showToast('일별 메모를 저장했습니다.');
+  }
+
+  // 자동입력 4단계
+  else if (act === 'open-auto-import' || act === 'open-deferred') {
+    state.fabOpen = false;
+    state.modal = {
+      type: 'auto-import', step: act === 'open-deferred' ? 3 : 1,
+      accountId: 2, source: 'capture', progress: 0,
+      decisions: { dup: 'skip', trf: 'merge', stl: 'link' }, report: null, ssDeleted: false
+    };
+    render();
+  } else if (act === 'ai-select-acc') { state.modal.accountId = Number(el.dataset.id); render(); }
+  else if (act === 'ai-select-src') { state.modal.source = el.dataset.val; render(); }
+  else if (act === 'ai-start') {
+    state.modal.step = 2; state.modal.progress = 0; render();
+    const totalSteps = state.modal.source === 'excel' ? 3 : 4;
+    const timer = setInterval(() => {
+      if (!state.modal || state.modal.type !== 'auto-import' || state.modal.step !== 2) { clearInterval(timer); return; }
+      state.modal.progress++;
+      if (state.modal.progress >= totalSteps) {
+        clearInterval(timer);
+        setTimeout(() => { if (state.modal?.type === 'auto-import') { state.modal.step = 3; render(); } }, 220);
+      }
+      render();
+    }, 240);
+  } else if (act === 'ai-decide') { state.modal.decisions[el.dataset.k] = el.dataset.v; render(); }
+  else if (act === 'ai-commit') {
+    const d = state.modal.decisions;
+    let added = 0, skipped = 0, merged = 0, settled = 0, deferred = 0;
+    state.deferredReviews = [];
+    if (!state.autoImportCompleted) {
+      state.autoImportCompleted = true;
+      state.transactions.push(
+        { id: state.nextId++, parentId: null, splitRole: 'NONE', txType: 'EXPENSE', date: '2026-10-21', time: '14:15', amount: 5200, fromAccountId: 2, toAccountId: null, category: '식비', counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null, merchantRaw: '이디야커피', description: '아이스 라떼', includeInTotals: true },
+        { id: state.nextId++, parentId: null, splitRole: 'NONE', txType: 'EXPENSE', date: '2026-10-28', time: '09:05', amount: 3100, fromAccountId: 2, toAccountId: null, category: '교통', counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null, merchantRaw: '카카오T', description: '버스·환승', includeInTotals: true }
+      );
+      added += 2;
+      if (d.dup === 'skip') skipped++;
+      else if (d.dup === 'add') {
+        state.transactions.push({ id: state.nextId++, parentId: null, splitRole: 'NONE', txType: 'EXPENSE', date: '2026-10-11', time: '08:10', amount: 4500, fromAccountId: 2, toAccountId: null, category: '생필품', counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null, merchantRaw: 'GS25 역삼점', description: 'GS25 추가 결제', includeInTotals: true });
+        added++;
+      } else { deferred++; state.deferredReviews.push('dup'); }
+
+      if (d.trf === 'merge') {
+        state.transactions.push({ id: state.nextId++, parentId: null, splitRole: 'NONE', txType: 'TRANSFER', date: '2026-10-22', time: null, amount: 50000, fromAccountId: 2, toAccountId: 3, category: '이체', counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null, merchantRaw: '토스 이체', description: '내 계좌 간 이동 (자동 병합)', includeInTotals: false });
+        merged++;
+      } else if (d.trf === 'sep') {
+        state.transactions.push(
+          { id: state.nextId++, parentId: null, splitRole: 'NONE', txType: 'EXPENSE', date: '2026-10-22', time: null, amount: 50000, fromAccountId: 2, toAccountId: null, category: '기타', counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null, merchantRaw: '신한 출금', description: '출금 (별개 거래)', includeInTotals: true },
+          { id: state.nextId++, parentId: null, splitRole: 'NONE', txType: 'INCOME', date: '2026-10-22', time: null, amount: 50000, fromAccountId: null, toAccountId: 3, category: '용돈', counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null, merchantRaw: '토스 입금', description: '입금 (별개 거래)', includeInTotals: true }
+        );
+        added += 2;
+      } else { deferred++; state.deferredReviews.push('trf'); }
+
+      if (d.stl === 'link') {
+        const target = state.transactions.find((t) => t.id === 103 && t.settlementStatus === 'UNSETTLED');
+        const stlId = state.nextId++;
+        if (target) { target.settlementStatus = 'SETTLED'; target.settledByTxId = stlId; }
+        state.transactions.push({ id: stlId, parentId: null, splitRole: 'SETTLEMENT_IN', txType: 'DEBT_COLLECT', date: '2026-10-25', time: '16:10', amount: 10000, fromAccountId: null, toAccountId: 3, category: '정산', counterpartyName: '김명수', settlementStatus: 'NONE', settledByTxId: null, merchantRaw: '김명수', description: '김명수 설빙 정산', includeInTotals: false });
+        settled++;
+      } else if (d.stl === 'income') {
+        state.transactions.push({ id: state.nextId++, parentId: null, splitRole: 'NONE', txType: 'INCOME', date: '2026-10-25', time: '16:10', amount: 10000, fromAccountId: null, toAccountId: 3, category: '용돈', counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null, merchantRaw: '김명수', description: '입금 (일반 수입 처리)', includeInTotals: true });
+        added++;
+      } else { deferred++; state.deferredReviews.push('stl'); }
+    } else { skipped = 3; }
+
+    state.modal.report = { added, skipped, merged, settled, deferred };
+    state.modal.step = 4; render();
+  } else if (act === 'delete-screenshots') {
+    state.modal.ssDeleted = true; showToast('원본 스크린샷 3장이 삭제되었습니다. (시뮬레이션)');
+  } else if (act === 'ai-finish') {
+    state.modal = null; state.tab = 'ledger'; state.ledgerSub = 'daily'; state.year = 2026; state.month = 10; render();
+  }
+
+  else if (act === 'toggle-theme') { state.theme = state.theme === 'light' ? 'dark' : 'light'; render(); }
+  else if (act === 'edit-budget') { state.modal = { type: 'budget-edit', category: el.dataset.cat }; render(); }
+  else if (act === 'save-budget') {
+    const b = state.budgets.find((x) => x.category === el.dataset.cat);
+    if (b) b.amount = Math.max(0, Number(document.getElementById('budget-amt-input').value) || 0);
+    state.modal = null; showToast('예산을 저장했습니다.');
+  } else if (act === 'open-asset-manager') { state.modal = { type: 'asset-manager' }; render(); }
+  else if (act === 'save-init-balances') {
+    document.querySelectorAll('[data-action-init]').forEach((inp) => {
+      const acc = getAcc(inp.dataset.actionInit);
+      if (acc) acc.initialBalance = Number(inp.value) || 0;
+    });
+    state.modal = null; showToast('초기 잔액을 업데이트했습니다.');
+  } else if (act === 'add-asset') {
+    const name = document.getElementById('new-acc-name').value.trim();
+    const type = document.getElementById('new-acc-type').value;
+    if (!name) { showToast('자산 이름을 입력해 주세요.'); return; }
+    state.accounts.push({ id: state.nextId++, name, institution: name, type, initialBalance: 0, color: '#64748B' });
+    render(); showToast(`${name} 자산을 추가했습니다.`);
+  } else if (act === 'open-cat-manager') { state.modal = { type: 'cat-manager' }; render(); }
+  else if (act === 'add-cat') {
+    const name = document.getElementById('new-cat-name').value.trim();
+    const txType = document.getElementById('new-cat-type').value;
+    if (!name) { showToast('분류 이름을 입력해 주세요.'); return; }
+    state.categories.push({ id: state.nextId++, txType, name });
+    render(); showToast(`${name} 분류를 추가했습니다.`);
+  } else if (act === 'open-budget-tab') { state.tab = 'stats'; state.statsSub = 'budget'; render(); }
+  else if (act === 'open-db-migration') { state.modal = { type: 'db-migration', done: false }; render(); }
+  else if (act === 'run-db-migration') { state.modal.done = true; render(); showToast('좋은 가계부 .db 이관 시뮬레이션 완료'); }
+  else if (act === 'mock-backup') { showToast('로컬 백업 파일 저장 완료 (시뮬레이션)'); }
+});
+
+function toggleArr(arr, val) {
+  const i = arr.indexOf(val);
+  i >= 0 ? arr.splice(i, 1) : arr.push(val);
+}
+
+function validateSplitRows(totalAmt, rows) {
+  const st = calcSplitStats(totalAmt, rows);
+  if (st.over) { showToast('대납 합계가 총 결제 금액을 초과했습니다.'); return false; }
+  for (const r of rows) {
+    if (!r.name.trim()) { showToast('대납 대상자 이름을 입력해 주세요.'); return false; }
+    if (!Number(r.amount) || Number(r.amount) <= 0) { showToast('대납 금액을 1원 이상 입력해 주세요.'); return false; }
+  }
+  return true;
+}
+
+function createSplitChildren(parentTx, rows) {
+  if (!validateSplitRows(parentTx.amount, rows)) return false;
+  const st = calcSplitStats(parentTx.amount, rows);
+  parentTx.splitRole = 'PARENT_TOTAL';
+  parentTx.includeInTotals = false;
+
+  if (st.mine > 0) {
+    state.transactions.push({
+      id: state.nextId++, parentId: parentTx.id, splitRole: 'MY_EXPENSE', txType: 'EXPENSE',
+      date: parentTx.date, time: parentTx.time, amount: st.mine,
+      fromAccountId: parentTx.fromAccountId, toAccountId: null, category: parentTx.category,
+      counterpartyName: '', settlementStatus: 'NONE', settledByTxId: null,
+      merchantRaw: parentTx.merchantRaw, description: parentTx.merchantRaw ? `${parentTx.merchantRaw} 내 몫` : '내 몫',
+      includeInTotals: true
+    });
+  }
+  rows.forEach((r) => {
+    const nm = r.name.trim();
+    state.transactions.push({
+      id: state.nextId++, parentId: parentTx.id, splitRole: 'ADVANCE_PAY', txType: 'DEBT_LEND',
+      date: parentTx.date, time: parentTx.time, amount: Math.round(Number(r.amount)),
+      fromAccountId: parentTx.fromAccountId, toAccountId: null, category: '정산',
+      counterpartyName: nm, settlementStatus: 'UNSETTLED', settledByTxId: null,
+      merchantRaw: parentTx.merchantRaw, description: nm,
+      includeInTotals: false
+    });
+  });
+  return true;
+}
+
+function syncFilterInputs() {
+  if (state.modal?.type !== 'filter') return;
+  const f = document.getElementById('flt-from');
+  const t = document.getElementById('flt-to');
+  const mn = document.getElementById('flt-min');
+  const mx = document.getElementById('flt-max');
+  if (f) state.modal.draft.dateFrom = f.value;
+  if (t) state.modal.draft.dateTo = t.value;
+  if (mn) state.modal.draft.minAmt = mn.value;
+  if (mx) state.modal.draft.maxAmt = mx.value;
+}
+
+function syncManualInputs() {
+  if (state.modal?.type !== 'manual') return;
+  const dt = document.getElementById('man-date');
+  const amt = document.getElementById('man-amt');
+  const fr = document.getElementById('man-from');
+  const to = document.getElementById('man-to');
+  const cat = document.getElementById('man-cat');
+  const ds = document.getElementById('man-desc');
+  if (dt) state.modal.date = dt.value;
+  if (amt) state.modal.amount = amt.value;
+  if (fr) state.modal.fromId = Number(fr.value);
+  if (to) state.modal.toId = Number(to.value);
+  if (cat) state.modal.category = cat.value;
+  if (ds) state.modal.desc = ds.value;
+}
+
+render();
+</script>
+</body>
+</html>

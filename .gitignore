@@ -1,0 +1,37 @@
+# 개인 금융 데이터 및 AI 모델 보호 (절대 커밋 금지)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.xlsx
+*.xls
+*.csv
+*.pdf
+*.gguf
+*.onnx
+*.bin
+*.pt
+*.pth
+
+# Android / Gradle 빌드 산출물 및 로컬 설정
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# 서명 키 (절대 커밋 금지)
+*.keystore
+*.jks
+key.properties
+
+# 기타
+Thumbs.db
