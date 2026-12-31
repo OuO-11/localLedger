@@ -35,3 +35,7 @@ key.properties
 
 # 기타
 Thumbs.db
+
+# Kotlin 2.x 컴파일러 캐시
+.kotlin/
+
