@@ -19,7 +19,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
       - name: Unit tests (gate - build stops on failure)
-        run: ./gradlew test --stacktrace
+        run: ./gradlew test --stacktrace --max-workers=1
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --stacktrace
       - name: Verify APK has no network permissions
