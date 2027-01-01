@@ -46,6 +46,7 @@ data class FilterCriteria(
     val categoryIds: Set<Long> = emptySet(),
     val minAmount: Long? = null,
     val maxAmount: Long? = null,
+    val includeUncategorized: Boolean = false,
 ) {
     val activeCount: Int
         get() {
@@ -53,7 +54,7 @@ data class FilterCriteria(
             if (startDate != null || endDate != null) count++
             if (accountIds.isNotEmpty()) count++
             if (kinds.isNotEmpty()) count++
-            if (categoryIds.isNotEmpty()) count++
+            if (categoryIds.isNotEmpty() || includeUncategorized) count++
             if (minAmount != null || maxAmount != null) count++
             return count
         }

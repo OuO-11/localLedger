@@ -170,6 +170,43 @@ class LedgerQueryEngineTest {
     }
 
     @Test
+    fun filteredParentRemainsExpandedWithoutCountingContextRows() {
+        val result = LedgerQueryEngine.searchAndFilter(
+            query = "",
+            filter = FilterCriteria(minAmount = 30_000L, maxAmount = 30_000L),
+            transactions = sampleTxs,
+            accounts = accounts,
+            categories = categories,
+            memos = memos,
+        )
+        assertEquals(1, result.count)
+        assertEquals(listOf(1L), result.rows.map { it.tx.id })
+        assertEquals(listOf(1L, 2L, 3L), result.displayRows.map { it.tx.id })
+        assertFalse(result.displayRows.first().isFilterContext)
+        assertTrue(result.displayRows.drop(1).all { it.isFilterContext })
+        assertEquals(0L, result.summary.expense)
+    }
+
+    @Test
+    fun uncategorizedDrillDownUsesExactCategoryAndType() {
+        val unknown = sampleTxs.last().copy(id = 7L, categoryId = null)
+        val result = LedgerQueryEngine.searchAndFilter(
+            query = "",
+            filter = FilterCriteria(
+                startDate = "2027-01-01", endDate = "2027-01-31",
+                kinds = setOf(FilterKind.EXPENSE), includeUncategorized = true,
+            ),
+            transactions = sampleTxs + unknown,
+            accounts = accounts,
+            categories = categories,
+            memos = memos,
+        )
+        assertEquals(1, result.count)
+        assertEquals(7L, result.rows.single().tx.id)
+        assertEquals(10_000L, result.summary.expense)
+    }
+
+    @Test
     fun categoryStatsAndBudgetFallbackComputeCorrectly() {
         val stats = StatsCalculator.categoryStats(sampleTxs, categories, TxType.EXPENSE)
         assertEquals(2, stats.size)

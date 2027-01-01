@@ -12,6 +12,7 @@ data class LedgerRow(
     val toAccountName: String?,
     val statusLabel: String,
     val isChild: Boolean,
+    val isFilterContext: Boolean = false,
 )
 
 data class LedgerDay(
@@ -32,6 +33,7 @@ data class FilteredLedgerResult(
     val rows: List<LedgerRow>,
     val count: Int,
     val summary: TotalsSummary,
+    val displayRows: List<LedgerRow> = rows,
 )
 
 data class AccountBalance(

@@ -8,6 +8,8 @@ import com.localledger.app.domain.repository.DailyMemoRepository
 import com.localledger.app.domain.repository.TransactionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 
 class GetLedgerByMonthUseCase(
     private val txRepo: TransactionRepository,
@@ -31,6 +33,6 @@ class GetLedgerByMonthUseCase(
                 categories = categories,
                 memos = memos,
             )
-        }
+        }.flowOn(Dispatchers.Default)
     }
 }

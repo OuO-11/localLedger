@@ -83,14 +83,32 @@ object LedgerQueryEngine {
                 .thenByDescending { it.id },
         )
 
-        val rows = sorted.map { tx ->
-            toLedgerRow(tx, accountNames, categoryNames, isChild = tx.parentId != null)
+        // Keep matching parents and children adjacent, without adding non-matching
+        // transactions to the result or its accounting totals.
+        val rows = sorted.groupBy { it.txDate }.values.flatMap { day ->
+            orderDayRows(day, accountNames, categoryNames)
         }
+        // A matching parent still displays its fixed-expanded children. Context
+        // rows do not participate in the result count or filtered totals.
+        val matchedIds = matched.mapTo(HashSet()) { it.id }
+        val parentIds = matched.filter { it.splitRole == SplitRole.PARENT_TOTAL }.mapTo(HashSet()) { it.id }
+        val contextualChildren = transactions.filter {
+            it.parentId?.let(parentIds::contains) == true && it.id !in matchedIds
+        }
+        val displayRows = if (contextualChildren.isEmpty()) rows else
+            (matched + contextualChildren).groupBy { it.txDate }.entries
+                .sortedWith(compareBy(nullsLast(reverseOrder<String>())) { it.key })
+                .flatMap { (_, day) ->
+                    orderDayRows(day, accountNames, categoryNames).map { row ->
+                        row.copy(isFilterContext = row.tx.id !in matchedIds)
+                    }
+                }
 
         return FilteredLedgerResult(
             rows = rows,
             count = rows.size,
             summary = AccountBalanceCalculator.totals(sorted),
+            displayRows = displayRows,
         )
     }
 
@@ -171,8 +189,10 @@ object LedgerQueryEngine {
             return false
         }
 
-        if (filter.categoryIds.isNotEmpty()) {
-            if (tx.categoryId == null || tx.categoryId !in filter.categoryIds) return false
+        if (filter.categoryIds.isNotEmpty() || filter.includeUncategorized) {
+            if (tx.categoryId == null) {
+                if (!filter.includeUncategorized) return false
+            } else if (tx.categoryId !in filter.categoryIds) return false
         }
 
         if (filter.minAmount != null && tx.amount < filter.minAmount) return false
