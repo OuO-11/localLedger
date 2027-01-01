@@ -243,16 +243,19 @@ fun LedgerScreen(container: AppContainer, selection: LedgerSelection, accounts: 
         LedgerSheet("일별 메모 · " + day.date, { if(!saving) memoDay = null }) {
             Field(content, { content = it }, "메모 (비우면 삭제)", singleLine = false)
             if(error.isNotBlank()) Text(error, color = p.expense, fontSize = 12.sp)
-            Button(onClick = {
-                val date = day.date ?: return@Button
-                saving = true
-                scope.launch {
-                    container.upsertDailyMemoUseCase(date, content).fold(
-                        onSuccess = { memoDay = null },
-                        onFailure = { error = it.message ?: "메모 저장 실패" })
-                    saving = false
-                }
-            }, enabled = !saving, modifier = Modifier.fillMaxWidth()) { Text("저장") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ memoDay = null }, Modifier.weight(1f), enabled = !saving) { Text("취소") }
+                Button(onClick = {
+                    val date = day.date ?: return@Button
+                    saving = true
+                    scope.launch {
+                        container.upsertDailyMemoUseCase(date, content).fold(
+                            onSuccess = { memoDay = null; message("일별 메모를 저장했습니다.") },
+                            onFailure = { error = it.message ?: "메모 저장 실패" })
+                        saving = false
+                    }
+                }, enabled = !saving, modifier = Modifier.weight(2f)) { Text("저장") }
+            }
         }
     }
 }

@@ -4,6 +4,9 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,8 +137,8 @@ import java.time.LocalDate
         if(day.totals.income != 0L) Text("+" + money(day.totals.income), fontSize = 11.sp, color = p.income, maxLines = 1)
         if(day.totals.expense != 0L) Text("−" + money(day.totals.expense), fontSize = 11.sp, color = p.expense, maxLines = 1)
         if(day.totals.saving != 0L) Text(money(day.totals.saving), fontSize = 11.sp, color = p.saving, maxLines = 1)
-        if(onMemo != null) Text("메모", fontSize = 11.sp, color = if(day.memo != null) p.accent else p.secondary,
-            modifier = Modifier.clickable(onClick = onMemo).padding(5.dp))
+        if(onMemo != null) Icon(Icons.Filled.Edit, "일별 메모", tint = if(day.memo != null) p.accent else p.secondary,
+            modifier = Modifier.clickable(onClick = onMemo).padding(5.dp).size(18.dp))
     }
     Rule()
     if(!day.memo.isNullOrBlank()) {

@@ -3,6 +3,7 @@ package com.localledger.app.domain.model
 data class AdvanceRow(
     val name: String,
     val amount: Long,
+    val existingTxId: Long? = null,
 )
 
 data class ManualTxDraft(

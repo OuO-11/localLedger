@@ -19,11 +19,16 @@ import com.localledger.app.domain.model.*
 import com.localledger.app.ui.components.*
 import com.localledger.app.ui.theme.LocalLedgerColors
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable fun SettingsScreen(container: AppContainer, dark: Boolean, onTheme: (Boolean) -> Unit,
     navigate: (String) -> Unit, message: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
+    var checking by remember { mutableStateOf(false) }
+    var integrityReport by remember { mutableStateOf<IntegrityReport?>(null) }
+    var integrityError by remember { mutableStateOf("") }
     val backup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if(uri != null) {
             busy = true
@@ -59,9 +64,48 @@ import kotlinx.coroutines.launch
                 SettingRow("로컬 백업 내보내기 (.db)", if(busy) "저장 중…" else "기기 파일로 SQLite DB 저장") {
                     if(!busy) backup.launch("localLedger-backup.db")
                 }
+                SettingRow("데이터 정합성 자가 점검", if(checking) "검사 중…" else "분할 합계 · 월별 합계 · 정산 연결 · 고아 행 검사") {
+                    if(!checking) {
+                        checking = true; integrityReport = null; integrityError = ""
+                        scope.launch {
+                            withContext(Dispatchers.Default) { container.runDataIntegrityCheckUseCase() }.fold(
+                                onSuccess = { integrityReport = it },
+                                onFailure = { integrityError = it.message ?: "검사 실패" })
+                            checking = false
+                        }
+                    }
+                }
                 SettingRow("오프라인 보안 정보", "인터넷 권한 없음 · 외부 서버 전송 없음") { navigate("security") }
             }
+            if(checking) LinearProgressIndicator(Modifier.fillMaxWidth().padding(12.dp))
+            if(integrityError.isNotBlank()) Text(integrityError, color = p.expense, modifier = Modifier.padding(12.dp))
+            integrityReport?.let { report ->
+                Panel(Modifier.padding(12.dp), band = true) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(if(report.isClean) "이상 없음" else "불일치 " + report.issues.size + "건",
+                            fontWeight = FontWeight.Bold, color = if(report.isClean) p.accent else p.expense)
+                        Text("검사 거래 " + report.checkedCount + "건 · 이상 " + report.issues.size + "건", fontSize = 13.sp)
+                        report.issues.forEach { issue ->
+                            Rule()
+                            Text(integrityIssueLabel(issue), fontSize = 12.sp, color = p.expense)
+                        }
+                    }
+                }
+            }
         }
+    }
+}
+
+private fun integrityIssueLabel(issue: IntegrityIssue): String = when(issue) {
+    is IntegrityIssue.NonPositiveAmount -> "거래 #${issue.txId}: 0 이하 금액 (${money(issue.amount)}원)"
+    is IntegrityIssue.ParentChildSumMismatch -> "부모 #${issue.parentId}: 총액 ${money(issue.parentAmount)}원 / 자식 합계 ${money(issue.childSum)}원"
+    is IntegrityIssue.ChildWithoutParent -> "세부단 #${issue.txId}: 부모 ID 없음"
+    is IntegrityIssue.OrphanChild -> "세부단 #${issue.txId}: 부모 #${issue.missingParentId} 없음"
+    is IntegrityIssue.InvalidParentRole -> "세부단 #${issue.txId}: 부모 #${issue.parentId}가 총액 행이 아님"
+    is IntegrityIssue.BrokenSettlementLink -> "거래 #${issue.txId}: ${issue.reason} (정산 ID: ${issue.settledByTxId ?: "없음"})"
+    is IntegrityIssue.MonthlyTotalMismatch -> {
+        fun totals(value: TotalsSummary) = "지출 ${money(value.expense)} / 수입 ${money(value.income)} / 저축 ${money(value.saving)}"
+        "${issue.yearMonth} 월별 합계 불일치 (${issue.source})\n가계부: ${totals(issue.ledger)}\n비교: ${totals(issue.other)}"
     }
 }
 

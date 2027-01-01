@@ -30,7 +30,8 @@ import com.localledger.app.data.AppContainer
 import com.localledger.app.domain.model.FilterCriteria
 import com.localledger.app.ui.assets.AssetsScreen
 import com.localledger.app.ui.components.Rule
-import com.localledger.app.ui.entry.EntryPlaceholder
+import com.localledger.app.ui.entry.ManualEntry
+import com.localledger.app.ui.entry.SplitEntry
 import com.localledger.app.ui.entry.TransactionDetailEntry
 import com.localledger.app.ui.ledger.LedgerScreen
 import com.localledger.app.ui.ledger.LedgerSelection
@@ -38,6 +39,8 @@ import com.localledger.app.ui.settings.*
 import com.localledger.app.ui.stats.StatsScreen
 import com.localledger.app.ui.theme.LocalLedgerColors
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.YearMonth
 
 @Composable fun LocalLedgerApp(container: AppContainer, dark: Boolean) {
     val p = LocalLedgerColors.current
@@ -104,15 +107,24 @@ import kotlinx.coroutines.launch
             composable("categories") { CategoryManager(container, categories, back, message) }
             composable("import") { ImportScreen(container, back) }
             composable("security") { SecurityScreen(back) }
-            composable("manual") { EntryPlaceholder("수동입력", back) }
-            composable("detail/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { screen ->
-                TransactionDetailEntry(container, screen.arguments?.getLong("id") ?: 0L, accounts, categories, back, navigate)
-            }
-            listOf("edit" to "내역 수정", "split" to "대납 분할", "unsplit" to "대납 분할 해제",
-                "settle" to "수동 정산완료", "delete" to "내역 삭제").forEach { (name, title) ->
-                composable(name + "/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                    EntryPlaceholder(title, back)
+            composable("manual") {
+                val initialDate = if(selection.month == YearMonth.now()) LocalDate.now() else selection.month.atDay(1)
+                ManualEntry(container, initialDate.toString(), accounts, categories, back) { date ->
+                    selection.month = YearMonth.from(LocalDate.parse(date))
+                    selection.query = ""
+                    selection.filter = FilterCriteria()
+                    selection.searchOpen = false
+                    selection.subtab = 0
+                    message("내역을 저장했습니다.")
+                    back()
                 }
+            }
+            composable("detail/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { screen ->
+                TransactionDetailEntry(container, screen.arguments?.getLong("id") ?: 0L, accounts, categories, back,
+                    { id -> navigate("split/" + id) }, { id -> nav.popBackStack(); detail(id) }, message)
+            }
+            composable("split/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { screen ->
+                SplitEntry(container, screen.arguments?.getLong("id") ?: 0L, accounts, back, message)
             }
         }
     }

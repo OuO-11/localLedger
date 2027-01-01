@@ -28,7 +28,7 @@ class UpdateTransactionUseCase(
             )
             txRepo.update(updated)
 
-            if (existing.splitRole == SplitRole.PARENT_TOTAL) {
+            if (existing.splitRole == SplitRole.PARENT_TOTAL && existing.categoryId != categoryId) {
                 val children = txRepo.getChildren(existing.id)
                 for (child in children) {
                     txRepo.update(

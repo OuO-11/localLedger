@@ -190,6 +190,34 @@ class DeleteAndRollbackTest {
     }
 
     @Test
+    fun revisingSplitKeepsSettledLinkAndEditedDetails() = runBlocking {
+        val parentId = createSplitExpense()
+        val (settledId, settlementId) = settleFirstAdvance(parentId)
+        val other = txRepo.getChildren(parentId).first { it.counterpartyName == "김철수" }
+        val revision = SplitExpenseUseCase(runner, txRepo, FixedNow())
+        val update = UpdateTransactionUseCase(runner, txRepo, FixedNow())
+        update(other.id, null, "개별 내용").getOrThrow()
+        revision(parentId, listOf(
+            AdvanceRow("김명수", 10_000L, settledId),
+            AdvanceRow("김철수", 8_000L, other.id),
+            AdvanceRow("박민수", 12_000L),
+        )).getOrThrow()
+        val children = txRepo.getChildren(parentId)
+        assertEquals(3, children.size)
+        assertEquals(30_000L, children.sumOf { it.amount })
+        assertTrue(children.none { it.splitRole == SplitRole.MY_EXPENSE })
+        assertEquals(settlementId, txRepo.getById(settledId)!!.settledByTxId)
+        assertEquals("개별 내용", txRepo.getById(other.id)!!.description)
+        assertEquals(70_000L, AccountBalanceCalculator.balanceOf(account1, txRepo.getAll()))
+        assertTrue(IntegrityChecker.check(txRepo.getAll()).isClean)
+
+        val before = txRepo.getAll()
+        assertTrue(revision(parentId, listOf(AdvanceRow("김명수", 9_000L, settledId))).isFailure)
+        assertTrue(revision(parentId, listOf(AdvanceRow("김철수", 8_000L, other.id))).isFailure)
+        assertEquals(before, txRepo.getAll())
+    }
+
+    @Test
     fun validationAndSettlementGuardsWork() = runBlocking {
         val parentId = createSplitExpense()
         val children = txRepo.getChildren(parentId)
